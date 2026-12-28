@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- index.html -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bafafá</title>
+<meta name="claude:search" content="Party game em português para jogar presencialmente em times, com um tabuleiro 3D animado numa ilha tropical com vulcão, no espírito dos jogos de tabuleiro de festa. Cada time rola o dado, compra troféus e disputa minigames de desenho, palavra proibida e mímica. O menu tem partidas salvas, opções e minigames avulsos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1593d2">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="cena" aria-label="Tabuleiro 3D da ilha"></canvas>
+<header id="hud" hidden><div id="times"></div><div id="barra"><span id="rodada"></span><button class="pausar" data-pausa aria-label="Pausar"></button></div></header>
+<div id="conta" aria-hidden="true"></div>
+<div id="faixa" role="status"></div>
+<div id="logo" hidden><h1 aria-label="Bafafá"><span style="--i:0" aria-hidden="true">B</span><span style="--i:1" aria-hidden="true">a</span><span style="--i:2" aria-hidden="true">f</span><span style="--i:3" aria-hidden="true">a</span><span style="--i:4" aria-hidden="true">f</span><span style="--i:5" aria-hidden="true">á</span></h1><p>A ilha da gritaria em times</p></div>
+<div id="mapa" hidden><div class="info" role="status"></div><div class="zoom"><button data-z="mais" aria-label="Aproximar"></button><button data-z="menos" aria-label="Afastar"></button><button data-z="girar" aria-label="Girar o mapa"></button></div></div>
+<section id="painel"></section>
+<section id="tela" hidden></section>
+<div id="cortina" aria-hidden="true"></div>
+<section id="modal" hidden></section>
+<script src="js/three.min.js"></script>
+<script src="js/palavras.js"></script>
+<script src="js/som.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sensor.js"></script>
+<script src="js/salvos.js"></script>
+<script src="js/itens.js"></script>
+<script src="js/casas.js"></script>
+<script src="js/minigames/ajustes.js"></script>
+<script src="js/minigames/base.js"></script>
+<script src="js/minigames/desenho.js"></script>
+<script src="js/minigames/tabu.js"></script>
+<script src="js/minigames/mimica.js"></script>
+<script src="js/minigames/testa.js"></script>
+<script src="js/minigames/reversa.js"></script>
+<script src="js/minigames/agente.js"></script>
+<script src="js/roleta.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/principal.js"></script>
+</body>
+</html>
