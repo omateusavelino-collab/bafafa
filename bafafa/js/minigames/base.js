@@ -13,10 +13,8 @@
 //  prepara(time, opc)      roda antes do relógio; o que devolver chega em j.extra
 //  encerra()               roda quando a vez acaba ou é abandonada
 //  j.outra = (a) => ...    recebe botões com outros data-a; j.ponto(n) soma sem trocar; j.nova() troca a carta
-//  j.fecha()               guarda o que está na mesa e entrega outra carta
 //  j.foto = () => dataURL  imagem que acompanha a palavra na conferência do fim da vez
 //  pontos(carta)           quanto vale o acerto (padrão 1); unidade: ['ponto', 'pontos'] muda o nome no placar
-//  mesa(carta)             para cartas com vários acertos: devolve [{t, cat, valor, n}] com o que já foi feito
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
@@ -115,7 +113,7 @@ const MINIGAMES = {
       tiradas = Array.from({ length: qtd }, () => {
         let de = livres;
         if (m.baralho) {
-          // primeiro a categoria, depois a palavra; na mesma cartinha as categorias variam
+          // primeiro a categoria, depois a palavra; tirando várias de uma vez, as categorias variam
           const todas = [...new Set(livres.map((k) => l[k].cat))],
             novas = todas.filter((c) => !cats.has(c)),
             cat = sorte(novas.length ? novas : todas);
@@ -186,12 +184,11 @@ const MINIGAMES = {
         }
       };
       const registra = (n) => {
-        if (m.mesa) return log.push(...m.mesa(atual));
         const valor = n < 0 ? -1 : m.pontos(atual);
         log.push({ t: m.texto(atual), cat: atual.cat, valor, n: n && valor, pic: j.foto?.() });
       };
       const pinta = () => {
-        const n = this.soma([...log, ...(m.mesa?.(atual) || [])]);
+        const n = this.soma(log);
         if (n == pt) return;
         ptE.textContent = pt = n;
         ptE.animate?.([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 250);
@@ -231,7 +228,6 @@ const MINIGAMES = {
           }
           primeira = false;
           j.foto = null;
-          j.valor = m.pontos(atual);
           m.monta(area, atual, j);
           pinta();
           numeros();
@@ -250,11 +246,6 @@ const MINIGAMES = {
           pinta();
         },
         nova: prox,
-        // guarda o que está na mesa e entrega outra carta
-        fecha: () => {
-          registra(0);
-          prox();
-        },
         acertou: acao(() => {
           som.certo();
           registra(1);

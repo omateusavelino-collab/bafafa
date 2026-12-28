@@ -63,23 +63,10 @@ const OPC_ONDE = {
   ],
   padrao: 'tela',
 };
-const OPC_MODO = {
-  id: 'modo',
-  nome: 'Como jogar',
-  valores: [
-    ['sorteio', 'Sorteio'],
-    ['desenho', 'Desenho'],
-    ['mimica', 'Mímica'],
-  ],
-  padrao: 'sorteio',
-};
-const sorteiaModo = (opc) => (opc.modo == 'sorteio' ? sorte(['desenho', 'mimica']) : opc.modo);
-
-// completa um minigame do baralho comum; "modo" fixa o jeito de jogar, sem ele vale o ajuste "Como jogar"
+// completa um minigame do baralho comum; "modo" é desenho ou mimica
 const doBaralho = ({ modo, opcoes = [], ...m }) => ({
   baralho: true,
   secreta: true,
-  cartas: [...CARTAS.values()],
   texto: (c) => c.p,
   vale(c, opc) {
     const dificil = DIFICEIS.includes(c.cat);
@@ -87,7 +74,7 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
     if (opc.baralho == 'adulto' && !(c.d & 1)) return false;
     return opc.nivel == 'todas' || dificil == (opc.nivel == 'dificeis');
   },
-  arruma: (c, opc) => ({ ...c, modo: modo || sorteiaModo(opc) }),
+  arruma: (c) => ({ ...c, modo }),
   // a primeira carta já foi vista antes do relógio; as seguintes passam pela carta secreta
   monta(area, carta, j) {
     if (j.vista) return joga(area, carta, j);
@@ -115,9 +102,8 @@ const faixaDaCategoria = (cat) => {
 const tamanho = (p) => (p.length > 28 ? ' menor' : p.length > 14 ? ' media' : '');
 const palavraHTML = (p) => `<div class="pal${tamanho(p)}">${esc(p)}</div>`;
 function segredoHTML(carta) {
-  const varias = Array.isArray(carta),
-    c = varias ? { cor: '#17324a', texto: '#fff' } : CATEGORIAS[carta.cat];
-  return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${varias ? `<div class="cat" style="--c:${c.cor};--t:${c.texto}">${I.cartas}<span>Cartinha de ${carta.length} palavras</span></div>` : faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
+  const c = CATEGORIAS[carta.cat];
+  return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
 }
 function segura(raiz, carta) {
   const el = raiz.querySelector('[data-segura]'),
@@ -127,7 +113,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = Array.isArray(carta) ? listaHTML(carta) : palavraHTML(carta.p);
+      dentro.innerHTML = palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -147,8 +133,6 @@ function segura(raiz, carta) {
   el.onkeyup = (e) => tecla(e) && fechaCarta();
   el.oncontextmenu = (e) => e.preventDefault();
 }
-const listaHTML = (l) =>
-  `<ul class="lista5">${l.map((c) => `<li style="--c:${CATEGORIAS[c.cat].cor}">${I[CATEGORIAS[c.cat].icone]}<span>${esc(c.p)}</span></li>`).join('')}</ul>`;
 // rever a palavra durante o jogo: some sozinha em 5 segundos ou com um toque
 function espia(area, carta) {
   area.querySelector('.espiada')?.remove();
@@ -169,7 +153,7 @@ function joga(area, carta, j) {
   }
   area.insertAdjacentHTML(
     'beforeend',
-    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram${j.valor > 1 ? ` (+${j.valor})` : ''}</button>`,
+    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
   );
   area.querySelector('[data-ver]').onclick = () => {
     som.toque();

@@ -1,31 +1,56 @@
-// js/minigames/reversa.js — Vice-versa (descrição reversa: o time descreve e o líder adivinha)
+// js/minigames/reversa.js — Vice-versa (o líder só pode dizer o que a coisa NÃO é)
 MINIGAMES.registra({
   id: 'reversa',
   nome: 'Vice-versa',
   cor: '#c2368f',
   icone: 'troca',
-  resumo: 'O time inteiro descreve e só o líder tenta adivinhar.',
+  resumo: 'O líder só pode dizer o que a coisa não é.',
   regras: [
-    'O líder fica de costas para a tela.',
-    'Não vale falar a palavra, parte dela ou em outra língua.',
-    'Um rival aperta a buzina se alguém falar.',
+    'Só o líder vê a palavra. Se houver limite de negações, a tela conta quantas faltam.',
+    'Exemplo, para geladeira: “Não é quente, não é de madeira, não cabe no bolso”.',
+    'Não vale dizer o que é, nem com o que se parece. Se disser, um rival aperta a buzina.',
   ],
-  passe: 'O líder fica de costas e o time segura o celular.',
-  desafios: ['Descrevam sussurrando', 'Descrevam com voz de robô'],
+  passe: 'Passem o celular para o líder, que só vai poder negar.',
+  desafios: [
+    'Só negações de tamanho',
+    'Proibido usar adjetivos',
+    'Só negações de lugar: onde não fica, onde não se usa',
+    'Negue sussurrando',
+  ],
   opcoes: [
     {
-      id: 'dicas',
-      nome: 'Dicas',
+      id: 'negacoes',
+      nome: 'Negações',
       valores: [
-        ['uma', 'Uma palavra'],
-        ['livre', 'Livres'],
+        [3, '3'],
+        [5, '5'],
+        [0, 'Livres'],
       ],
-      padrao: 'uma',
+      padrao: 3,
     },
     PULAR,
   ],
   cartas: PALAVRAS.reversa,
-  monta(area, carta, { opc }) {
-    area.innerHTML = `<div class="carta nova"><p>${opc.dicas == 'uma' ? 'Cada um fala uma palavra, em rodízio' : 'Todo mundo pode descrever'}</p><div class="pal">${esc(carta)}</div></div><button class="bt" data-a="multa">Buzina! Falou a palavra (−1)</button><div class="linha">${botaoPular(opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`;
+  monta(area, carta, j) {
+    const total = j.opc.negacoes;
+    let ditas = 0;
+    const aviso = () =>
+      !total
+        ? 'Diga só o que não é'
+        : ditas < total
+          ? 'Toque a cada negação que disser'
+          : 'Acabaram as negações. Agora é com o time!';
+    const pinta = () => {
+      area.querySelector('.aviso').textContent = aviso();
+      area.querySelectorAll('.negas button').forEach((b, i) => b.setAttribute('aria-pressed', i < ditas));
+    };
+    area.innerHTML = `<div class="aviso" role="status">${aviso()}</div><div class="carta nova"><p>Não é, não tem, não serve para…</p><div class="pal">${esc(carta)}</div>${total ? `<div class="negas">${Array.from({ length: total }, (_, i) => `<button data-a="n${i}" aria-label="Negação ${i + 1}" aria-pressed="false">Não</button>`).join('')}</div>` : ''}</div><button class="bt" data-a="multa">Buzina! Disse o que é (−1)</button><div class="linha">${botaoPular(j.opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`;
+    // tocar em uma já marcada volta atrás
+    j.outra = (a) => {
+      const i = +a.slice(1);
+      ditas = i < ditas ? i : ditas + 1;
+      som.toque();
+      pinta();
+    };
   },
 });

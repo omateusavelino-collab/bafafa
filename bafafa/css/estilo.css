@@ -1307,52 +1307,6 @@ div.item:active {
   max-width: 460px;
 }
 
-/* cartinha */
-.lista5 {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.mg .lista5 li,
-.lista5 button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--soft);
-  color: var(--ink);
-  border-radius: 14px;
-  border-left: 9px solid var(--c);
-  padding: 8px 12px;
-  font: 400 19px/1.15 var(--tit);
-  text-align: left;
-}
-.lista5 span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.lista5 li > svg.i,
-.lista5 button > svg.i:first-child {
-  color: var(--c);
-}
-.lista5.toca {
-  flex: 1;
-  min-height: 0;
-  grid-auto-rows: minmax(0, 1fr);
-}
-.lista5.toca button {
-  background: #fff;
-  font-size: 23px;
-}
-.lista5.toca [aria-pressed='true'] {
-  background: #c9f2e0;
-}
-.lista5.toca [aria-pressed='true'] span {
-  text-decoration: line-through;
-}
-
 /* conferência no fim da vez */
 .fimvez {
   display: flex;
@@ -1431,4 +1385,25 @@ div.item:active {
 .ponta {
   border-radius: 50%;
   background: var(--ink);
+}
+
+/* Vice-versa: negações já ditas */
+.negas {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.negas button {
+  flex: 1;
+  max-width: 92px;
+  min-height: 56px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--soft);
+  font: 400 20px/1 var(--tit);
+}
+.negas [aria-pressed='true'] {
+  background: #b3163a;
+  color: #fff;
+  text-decoration: line-through;
 }

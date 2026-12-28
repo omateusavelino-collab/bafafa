@@ -13,14 +13,12 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 |---|---|
 | Rabisco | O líder desenha na tela ou no papel e o time adivinha |
 | Sem um pio | Mímica |
-| Cartinha | Cinco palavras de uma vez, em qualquer ordem |
-| Carta surpresa | Sorteia a categoria e se é desenho ou mímica. As difíceis valem 2 |
 | Língua presa | Dar dicas sem falar as palavras proibidas |
 | Na testa | Descobrir quem você é fazendo perguntas |
-| Vice-versa | O time descreve e só o líder adivinha |
+| Vice-versa | O líder só pode dizer 3 coisas que a palavra não é |
 | Agente secreto | Uma dica liga várias palavras secretas |
 
-Eles saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco, Sem um pio, Cartinha e Carta surpresa vieram do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
+Eles saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco e Sem um pio reúnem o desenho e a mímica do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
 
 ## Estrutura
 

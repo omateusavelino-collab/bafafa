@@ -328,7 +328,8 @@ async function minigame() {
   await fecha();
   M.pausa = true;
   hud.hidden = true;
-  const ms = G.minigames.map((id) => MINIGAMES.pega(id)).filter(Boolean);
+  let ms = G.minigames.map((id) => MINIGAMES.pega(id)).filter(Boolean);
+  if (!ms.length) ms = MINIGAMES.lista; // o save só tinha minigames que saíram do jogo
   let m = ms[0];
   let pts = null,
     pr = null;

@@ -1318,52 +1318,6 @@ div.item:active {
   max-width: 460px;
 }
 
-/* cartinha */
-.lista5 {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.mg .lista5 li,
-.lista5 button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--soft);
-  color: var(--ink);
-  border-radius: 14px;
-  border-left: 9px solid var(--c);
-  padding: 8px 12px;
-  font: 400 19px/1.15 var(--tit);
-  text-align: left;
-}
-.lista5 span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.lista5 li > svg.i,
-.lista5 button > svg.i:first-child {
-  color: var(--c);
-}
-.lista5.toca {
-  flex: 1;
-  min-height: 0;
-  grid-auto-rows: minmax(0, 1fr);
-}
-.lista5.toca button {
-  background: #fff;
-  font-size: 23px;
-}
-.lista5.toca [aria-pressed='true'] {
-  background: #c9f2e0;
-}
-.lista5.toca [aria-pressed='true'] span {
-  text-decoration: line-through;
-}
-
 /* conferência no fim da vez */
 .fimvez {
   display: flex;
@@ -1442,6 +1396,27 @@ div.item:active {
 .ponta {
   border-radius: 50%;
   background: var(--ink);
+}
+
+/* Vice-versa: negações já ditas */
+.negas {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.negas button {
+  flex: 1;
+  max-width: 92px;
+  min-height: 56px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--soft);
+  font: 400 20px/1 var(--tit);
+}
+.negas [aria-pressed='true'] {
+  background: #b3163a;
+  color: #fff;
+  text-decoration: line-through;
 }
 
 </style>
@@ -1551,7 +1526,7 @@ Mosquito|picar,inseto,zumbido,sangue,repelente`
 
 </script>
 <script>
-// js/baralho.js — palavras por categoria, usadas por Rabisco, Sem um pio, Cartinha e Carta surpresa.
+// js/baralho.js — palavras por categoria, usadas por Rabisco e Sem um pio.
 // Para acrescentar palavras, inclua no fim da lista da categoria. As partidas salvas guardam a própria palavra.
 const CATEGORIAS = {
   P: { nome: 'Pessoa, lugar ou animal', cor: '#2f6fe4', texto: '#fff', icone: 'pino' },
@@ -4458,10 +4433,6 @@ const I = {
   borracha: sv('<path d="M8 20h12M5 15l9-10 6 5.500-8 9.500H9z"/>'),
   certo: sv('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   xis: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
-  cartas: sv(
-    '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',
-  ),
-  estrela: sv('<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>'),
   pino: sv('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'),
   caixa: sv('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'),
   raio: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
@@ -4998,10 +4969,8 @@ const AJUSTES = {
 //  prepara(time, opc)      roda antes do relógio; o que devolver chega em j.extra
 //  encerra()               roda quando a vez acaba ou é abandonada
 //  j.outra = (a) => ...    recebe botões com outros data-a; j.ponto(n) soma sem trocar; j.nova() troca a carta
-//  j.fecha()               guarda o que está na mesa e entrega outra carta
 //  j.foto = () => dataURL  imagem que acompanha a palavra na conferência do fim da vez
 //  pontos(carta)           quanto vale o acerto (padrão 1); unidade: ['ponto', 'pontos'] muda o nome no placar
-//  mesa(carta)             para cartas com vários acertos: devolve [{t, cat, valor, n}] com o que já foi feito
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
@@ -5100,7 +5069,7 @@ const MINIGAMES = {
       tiradas = Array.from({ length: qtd }, () => {
         let de = livres;
         if (m.baralho) {
-          // primeiro a categoria, depois a palavra; na mesma cartinha as categorias variam
+          // primeiro a categoria, depois a palavra; tirando várias de uma vez, as categorias variam
           const todas = [...new Set(livres.map((k) => l[k].cat))],
             novas = todas.filter((c) => !cats.has(c)),
             cat = sorte(novas.length ? novas : todas);
@@ -5171,12 +5140,11 @@ const MINIGAMES = {
         }
       };
       const registra = (n) => {
-        if (m.mesa) return log.push(...m.mesa(atual));
         const valor = n < 0 ? -1 : m.pontos(atual);
         log.push({ t: m.texto(atual), cat: atual.cat, valor, n: n && valor, pic: j.foto?.() });
       };
       const pinta = () => {
-        const n = this.soma([...log, ...(m.mesa?.(atual) || [])]);
+        const n = this.soma(log);
         if (n == pt) return;
         ptE.textContent = pt = n;
         ptE.animate?.([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 250);
@@ -5216,7 +5184,6 @@ const MINIGAMES = {
           }
           primeira = false;
           j.foto = null;
-          j.valor = m.pontos(atual);
           m.monta(area, atual, j);
           pinta();
           numeros();
@@ -5235,11 +5202,6 @@ const MINIGAMES = {
           pinta();
         },
         nova: prox,
-        // guarda o que está na mesa e entrega outra carta
-        fecha: () => {
-          registra(0);
-          prox();
-        },
         acertou: acao(() => {
           som.certo();
           registra(1);
@@ -5374,23 +5336,10 @@ const OPC_ONDE = {
   ],
   padrao: 'tela',
 };
-const OPC_MODO = {
-  id: 'modo',
-  nome: 'Como jogar',
-  valores: [
-    ['sorteio', 'Sorteio'],
-    ['desenho', 'Desenho'],
-    ['mimica', 'Mímica'],
-  ],
-  padrao: 'sorteio',
-};
-const sorteiaModo = (opc) => (opc.modo == 'sorteio' ? sorte(['desenho', 'mimica']) : opc.modo);
-
-// completa um minigame do baralho comum; "modo" fixa o jeito de jogar, sem ele vale o ajuste "Como jogar"
+// completa um minigame do baralho comum; "modo" é desenho ou mimica
 const doBaralho = ({ modo, opcoes = [], ...m }) => ({
   baralho: true,
   secreta: true,
-  cartas: [...CARTAS.values()],
   texto: (c) => c.p,
   vale(c, opc) {
     const dificil = DIFICEIS.includes(c.cat);
@@ -5398,7 +5347,7 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
     if (opc.baralho == 'adulto' && !(c.d & 1)) return false;
     return opc.nivel == 'todas' || dificil == (opc.nivel == 'dificeis');
   },
-  arruma: (c, opc) => ({ ...c, modo: modo || sorteiaModo(opc) }),
+  arruma: (c) => ({ ...c, modo }),
   // a primeira carta já foi vista antes do relógio; as seguintes passam pela carta secreta
   monta(area, carta, j) {
     if (j.vista) return joga(area, carta, j);
@@ -5426,9 +5375,8 @@ const faixaDaCategoria = (cat) => {
 const tamanho = (p) => (p.length > 28 ? ' menor' : p.length > 14 ? ' media' : '');
 const palavraHTML = (p) => `<div class="pal${tamanho(p)}">${esc(p)}</div>`;
 function segredoHTML(carta) {
-  const varias = Array.isArray(carta),
-    c = varias ? { cor: '#17324a', texto: '#fff' } : CATEGORIAS[carta.cat];
-  return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${varias ? `<div class="cat" style="--c:${c.cor};--t:${c.texto}">${I.cartas}<span>Cartinha de ${carta.length} palavras</span></div>` : faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
+  const c = CATEGORIAS[carta.cat];
+  return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
 }
 function segura(raiz, carta) {
   const el = raiz.querySelector('[data-segura]'),
@@ -5438,7 +5386,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = Array.isArray(carta) ? listaHTML(carta) : palavraHTML(carta.p);
+      dentro.innerHTML = palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -5458,8 +5406,6 @@ function segura(raiz, carta) {
   el.onkeyup = (e) => tecla(e) && fechaCarta();
   el.oncontextmenu = (e) => e.preventDefault();
 }
-const listaHTML = (l) =>
-  `<ul class="lista5">${l.map((c) => `<li style="--c:${CATEGORIAS[c.cat].cor}">${I[CATEGORIAS[c.cat].icone]}<span>${esc(c.p)}</span></li>`).join('')}</ul>`;
 // rever a palavra durante o jogo: some sozinha em 5 segundos ou com um toque
 function espia(area, carta) {
   area.querySelector('.espiada')?.remove();
@@ -5480,7 +5426,7 @@ function joga(area, carta, j) {
   }
   area.insertAdjacentHTML(
     'beforeend',
-    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram${j.valor > 1 ? ` (+${j.valor})` : ''}</button>`,
+    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
   );
   area.querySelector('[data-ver]').onclick = () => {
     som.toque();
@@ -5784,35 +5730,60 @@ MINIGAMES.registra({
 
 </script>
 <script>
-// js/minigames/reversa.js — Vice-versa (descrição reversa: o time descreve e o líder adivinha)
+// js/minigames/reversa.js — Vice-versa (o líder só pode dizer o que a coisa NÃO é)
 MINIGAMES.registra({
   id: 'reversa',
   nome: 'Vice-versa',
   cor: '#c2368f',
   icone: 'troca',
-  resumo: 'O time inteiro descreve e só o líder tenta adivinhar.',
+  resumo: 'O líder só pode dizer o que a coisa não é.',
   regras: [
-    'O líder fica de costas para a tela.',
-    'Não vale falar a palavra, parte dela ou em outra língua.',
-    'Um rival aperta a buzina se alguém falar.',
+    'Só o líder vê a palavra. Se houver limite de negações, a tela conta quantas faltam.',
+    'Exemplo, para geladeira: “Não é quente, não é de madeira, não cabe no bolso”.',
+    'Não vale dizer o que é, nem com o que se parece. Se disser, um rival aperta a buzina.',
   ],
-  passe: 'O líder fica de costas e o time segura o celular.',
-  desafios: ['Descrevam sussurrando', 'Descrevam com voz de robô'],
+  passe: 'Passem o celular para o líder, que só vai poder negar.',
+  desafios: [
+    'Só negações de tamanho',
+    'Proibido usar adjetivos',
+    'Só negações de lugar: onde não fica, onde não se usa',
+    'Negue sussurrando',
+  ],
   opcoes: [
     {
-      id: 'dicas',
-      nome: 'Dicas',
+      id: 'negacoes',
+      nome: 'Negações',
       valores: [
-        ['uma', 'Uma palavra'],
-        ['livre', 'Livres'],
+        [3, '3'],
+        [5, '5'],
+        [0, 'Livres'],
       ],
-      padrao: 'uma',
+      padrao: 3,
     },
     PULAR,
   ],
   cartas: PALAVRAS.reversa,
-  monta(area, carta, { opc }) {
-    area.innerHTML = `<div class="carta nova"><p>${opc.dicas == 'uma' ? 'Cada um fala uma palavra, em rodízio' : 'Todo mundo pode descrever'}</p><div class="pal">${esc(carta)}</div></div><button class="bt" data-a="multa">Buzina! Falou a palavra (−1)</button><div class="linha">${botaoPular(opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`;
+  monta(area, carta, j) {
+    const total = j.opc.negacoes;
+    let ditas = 0;
+    const aviso = () =>
+      !total
+        ? 'Diga só o que não é'
+        : ditas < total
+          ? 'Toque a cada negação que disser'
+          : 'Acabaram as negações. Agora é com o time!';
+    const pinta = () => {
+      area.querySelector('.aviso').textContent = aviso();
+      area.querySelectorAll('.negas button').forEach((b, i) => b.setAttribute('aria-pressed', i < ditas));
+    };
+    area.innerHTML = `<div class="aviso" role="status">${aviso()}</div><div class="carta nova"><p>Não é, não tem, não serve para…</p><div class="pal">${esc(carta)}</div>${total ? `<div class="negas">${Array.from({ length: total }, (_, i) => `<button data-a="n${i}" aria-label="Negação ${i + 1}" aria-pressed="false">Não</button>`).join('')}</div>` : ''}</div><button class="bt" data-a="multa">Buzina! Disse o que é (−1)</button><div class="linha">${botaoPular(j.opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`;
+    // tocar em uma já marcada volta atrás
+    j.outra = (a) => {
+      const i = +a.slice(1);
+      ditas = i < ditas ? i : ditas + 1;
+      som.toque();
+      pinta();
+    };
   },
 });
 
@@ -5912,88 +5883,6 @@ MINIGAMES.registra({
     lider();
   },
 });
-
-</script>
-<script>
-// js/minigames/cartinha.js — Cartinha (5 palavras de uma vez, em qualquer ordem)
-MINIGAMES.registra(
-  doBaralho({
-    id: 'cartinha',
-    nome: 'Cartinha',
-    cor: '#0f8a5f',
-    icone: 'cartas',
-    resumo: 'Cinco palavras de uma vez, em qualquer ordem.',
-    regras: [
-      'Só o líder olha a tela, com as 5 palavras. Comece pelas fáceis.',
-      'O time acertou? O líder toca na palavra. Tocou errado, toque de novo.',
-      'Fez as 5, vem outra cartinha.',
-    ],
-    passe: 'Passem o celular para o líder. Só ele pode olhar a tela.',
-    desafios: ['Jogue com uma mão só', 'Jogue de pé numa perna só'],
-    opcoes: [
-      {
-        id: 'tempo',
-        nome: 'Tempo',
-        valores: [
-          [60, '60s'],
-          [90, '90s'],
-          [120, '120s'],
-        ],
-        padrao: 60,
-      },
-      // com a lista na tela o tempo todo, o desenho é no papel
-      { ...OPC_MODO, padrao: 'mimica', valores: [...OPC_MODO.valores.slice(0, 1), ['desenho', 'Papel'], OPC_MODO.valores[2]] },
-    ],
-    quantas: () => 5,
-    arruma: (l, opc) =>
-      Object.assign(
-        l.map((c) => ({ ...c, feita: false })),
-        { modo: sorteiaModo(opc) },
-      ),
-    mesa: (l) => l.map((c) => ({ t: c.p, cat: c.cat, valor: 1, n: c.feita ? 1 : 0 })),
-    monta(area, l, j) {
-      const pinta = () => {
-        area.innerHTML = `<div class="aviso">${I[MODOS[l.modo].icone]} ${l.modo == 'desenho' ? 'Desenhe no papel' : 'Faça a mímica'}. Toque na palavra quando acertarem.</div><div class="lista5 toca">${l.map((c, i) => `<button data-a="c${i}" aria-pressed="${c.feita}" style="--c:${CATEGORIAS[c.cat].cor}">${I[CATEGORIAS[c.cat].icone]}<span>${esc(c.p)}</span>${c.feita ? I.certo : ''}</button>`).join('')}</div>${botaoTroca(j)}`;
-      };
-      j.outra = (a) => {
-        const c = l[+a.slice(1)];
-        if (!c) return;
-        c.feita = !c.feita;
-        c.feita ? som.certo() : som.toque();
-        if (l.every((x) => x.feita)) {
-          som.fanfarra();
-          return j.fecha();
-        }
-        pinta();
-        j.pinta();
-      };
-      pinta();
-    },
-  }),
-);
-
-</script>
-<script>
-// js/minigames/surpresa.js — Carta surpresa (categoria sorteada, desenho ou mímica, difíceis em dobro)
-MINIGAMES.registra(
-  doBaralho({
-    id: 'surpresa',
-    nome: 'Carta surpresa',
-    cor: '#2f6fe4',
-    icone: 'estrela',
-    resumo: 'Cada carta sorteia a categoria e se é desenho ou mímica.',
-    regras: [
-      'Só o líder vê a palavra: segure a carta para olhar e solte para esconder.',
-      'A carta diz se é para desenhar ou fazer mímica.',
-      'Difícil e Expressões valem 2 pontos. As outras valem 1.',
-    ],
-    passe: 'Passem o celular para o líder, que vai desenhar ou fazer mímica.',
-    desafios: ['Jogue com uma mão só', 'Jogue de pé numa perna só'],
-    unidade: ['ponto', 'pontos'],
-    pontos: (c) => (DIFICEIS.includes(c.cat) ? 2 : 1),
-    opcoes: [OPC_MODO, OPC_ONDE],
-  }),
-);
 
 </script>
 <script>
@@ -6468,7 +6357,8 @@ async function minigame() {
   await fecha();
   M.pausa = true;
   hud.hidden = true;
-  const ms = G.minigames.map((id) => MINIGAMES.pega(id)).filter(Boolean);
+  let ms = G.minigames.map((id) => MINIGAMES.pega(id)).filter(Boolean);
+  if (!ms.length) ms = MINIGAMES.lista; // o save só tinha minigames que saíram do jogo
   let m = ms[0];
   let pts = null,
     pr = null;

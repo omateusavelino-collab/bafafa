@@ -1,4 +1,4 @@
-// js/baralho.js — palavras por categoria, usadas por Rabisco, Sem um pio, Cartinha e Carta surpresa.
+// js/baralho.js — palavras por categoria, usadas por Rabisco e Sem um pio.
 // Para acrescentar palavras, inclua no fim da lista da categoria. As partidas salvas guardam a própria palavra.
 const CATEGORIAS = {
   P: { nome: 'Pessoa, lugar ou animal', cor: '#2f6fe4', texto: '#fff', icone: 'pino' },

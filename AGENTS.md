@@ -3,7 +3,7 @@
 ## Estrutura
 
 - `bafafa/` é o jogo principal: edite direto lá e teste abrindo `bafafa/index.html` no navegador.
-- O jogo antigo (Imagem & Ação+) virou minigames do Bafafá. O código dele está só no histórico do Git.
+- O jogo antigo (Imagem & Ação+) foi mesclado ao Bafafá: o desenho é o Rabisco e a mímica é o Sem um pio. Não crie outra versão de um minigame que já existe. O código dele está só no histórico do Git.
 - O `index.html` da raiz é gerado de `bafafa/`: nunca edite à mão. Depois de mudar o jogo, rode `python3 tools/build_html.py`.
 - Os scripts usam o escopo global: não repita nomes entre arquivos.
 
