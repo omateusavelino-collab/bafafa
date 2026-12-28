@@ -93,6 +93,22 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
       md = MODOS[[].concat(carta)[0].modo],
       vai = varias ? jogaVarias : joga;
     if (j.vista) return vai(area, carta, j);
+    // celular do líder: ao vivo a palavra nova chega sozinha e o jogo segue; por QR, o líder lê o QR da palavra nova
+    if (this.cartao && j.modo == 'vivo') {
+      CRUZADO.html('vivo', this.cartao(carta, j.opc));
+      vai(area, carta, j);
+      return j.numeros();
+    }
+    if (this.cartao && j.modo == 'qr') {
+      area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div><p class="txt">Líder: leia o QR com a câmera do seu celular. Os outros não olham.</p>${CRUZADO.html('qr', this.cartao(carta, j.opc))}<div class="linha">${botaoTroca(j, carta)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
+      CRUZADO.liga(area);
+      area.querySelector('[data-vai]').onclick = () => {
+        som.toque();
+        vai(area, carta, j);
+        j.numeros();
+      };
+      return;
+    }
     area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
     segura(area, carta);
     area.querySelector('[data-vai]').onclick = () => {
@@ -107,10 +123,11 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
 
 // ---------- trocas ----------
 const rotuloTroca = (j) => {
-  const nome = j.opc.cartinha > 1 || j.opc.cruzado ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
+  const nome = j.opc.cartinha > 1 ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
   return j.trocas > LIVRE / 2 ? nome : `${nome} (${j.trocas})`;
 };
-const botaoTroca = (j) => (j.trocas > 0 && !CRUZADO.ativo(j.opc) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
+// numa cartinha com o celular do líder a troca no meio da vez não existe: ele já leu as palavras
+const botaoTroca = (j, carta) => (j.trocas > 0 && !(j.modo && Array.isArray(carta)) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
 
 // ---------- carta secreta: segurar para ver, soltar para esconder ----------
 const faixaDaCategoria = (cat) => {
@@ -136,7 +153,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
+      dentro.innerHTML = typeof carta == 'function' ? carta() : Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -168,7 +185,19 @@ function espia(area, carta) {
 }
 
 // ---------- jogando ----------
+// rever a palavra no modo cruzado: o QR de novo, para o líder ler outra vez (fecha sozinho em 12 s)
+function espiaQR(area, carta, j) {
+  area.querySelector('.espiada')?.remove();
+  const o = document.createElement('div');
+  o.className = 'espiada';
+  o.innerHTML = `<p>Líder: leia o QR de novo.</p>${CRUZADO.caixa(CRUZADO.cartinha(carta.modo, [carta]))}<button type="button" class="bt clar" data-fecha>Fechar</button>`;
+  o.querySelector('[data-fecha]').onclick = () => o.remove();
+  area.append(o);
+  CRUZADO.liga(o);
+  setTimeout(() => o.remove(), (CRUZADO.seg + 3) * 1000);
+}
 function joga(area, carta, j) {
+  const modo = j.modo;
   if (carta.modo == 'desenho' && j.opc.onde != 'papel') lousa(area, j);
   else {
     const [t, d] = MODOS[carta.modo].dica;
@@ -176,10 +205,13 @@ function joga(area, carta, j) {
   }
   area.insertAdjacentHTML(
     'beforeend',
-    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
+    `<div class="linha"><button class="bt clar" data-ver>${modo == 'qr' ? 'QR do líder' : modo == 'vivo' ? 'Reenviar ao líder' : 'Ver palavra'}</button>${botaoTroca(j, carta)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
   );
   area.querySelector('[data-ver]').onclick = () => {
     som.toque();
+    if (modo == 'qr') return espiaQR(area, carta, j);
+    // ao vivo: manda de novo; se a conexão caiu, a palavra aparece aqui mesmo por 5 segundos
+    if (modo == 'vivo' && LIDER.reenvia()) return vibra(20);
     espia(area, carta);
   };
 }
@@ -187,7 +219,7 @@ function joga(area, carta, j) {
 // Com todas acertadas a vez termina. No modo cruzado as palavras estão só no celular do líder: aqui só se conta
 // os acertos, e a conferência do fim da vez pede para marcar quais foram.
 function jogaVarias(area, cartas, j) {
-  const cruz = CRUZADO.ativo(j.opc),
+  const cruz = !!j.modo,
     md = MODOS[cartas[0].modo],
     n = cartas.length,
     feitas = new Set();
@@ -196,6 +228,7 @@ function jogaVarias(area, cartas, j) {
     feitas.add(k);
     som.certo();
     j.entrada(cartas[k], true);
+    if (j.modo == 'vivo') LIDER.estado({ feitas: [...feitas] });
     if (feitas.size == n) return j.termina();
     lista();
   };
@@ -219,9 +252,9 @@ function jogaVarias(area, cartas, j) {
       };
     });
   };
-  area.innerHTML = `<div class="dica"><b>${cruz ? 'Líder: faça a mímica das palavras do seu celular' : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
+  area.innerHTML = `<div class="dica"><b>${cruz ? `Líder: ${md.dica[0].toLowerCase()} das palavras do seu celular` : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
   lista();
-  // acerto por palavra (botões c0, c1...) ou, no modo cruzado, só a contagem (a primeira que falta)
+  // acerto por palavra (botões c0, c1...; ao vivo, o próprio líder toca em cada uma) ou, por QR, só a contagem
   j.outra = (a) => (a == 'mais' ? marca(cartas.findIndex((_, k) => !feitas.has(k))) : a[0] == 'c' ? marca(+a.slice(1)) : null);
   // no fim, o que sobrou entra na conferência como não acertado
   j.aoFim = () => cartas.forEach((c, k) => !feitas.has(k) && j.entrada(c, false));

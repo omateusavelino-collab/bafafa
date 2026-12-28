@@ -18,7 +18,8 @@
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
-//  cartao(carta, opc)      modo cruzado (js/cruzado.js): devolve o link que vira o QR do líder. Sem ele, o minigame não tem modo cruzado
+//  cartao(carta, opc)      celular do líder (js/cruzado.js): devolve o link com o segredo, que vira QR ou segue direto ao líder (ao vivo).
+//  vivo: true              o minigame trata o modo ao vivo por conta própria (j.modo == 'vivo'; LIDER.carta() manda o segredo)
 //  j.entrada(carta, ok)    registra uma palavra na conferência do fim da vez; j.termina() encerra a vez na hora
 //  j.aoFim = () => ...     roda quando o tempo acaba ou a vez termina (para registrar o que sobrou)
 const MINIGAMES = {
@@ -69,32 +70,37 @@ const MINIGAMES = {
       praga = mal ? `<div class="aviso">Desafio! ${mal}.</div>` : '';
     t.extra = 0;
     t.mal = false;
-    // modo cruzado: o líder lê o segredo no próprio celular; sem endereço do cartão, joga do jeito normal
-    const cruz = !!m.cartao && CRUZADO.ativo(opc),
-      semUrl = !!m.cartao && opc.cruzado && !cruz,
-      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '';
+    // celular do líder: por QR, ou ao vivo (sala ligada). Sem endereço do cartão, ou sem sala, joga do jeito normal.
+    const aceita = !!(m.cartao || m.vivo);
+    if (aceita && opc.cruzado === 'vivo' && !LIDER.ativo) await VIVO.garante(m);
+    const modo = aceita ? CRUZADO.modo(opc) : '',
+      cruz = !!m.cartao && modo != '',
+      semUrl = !!m.cartao && (opc.cruzado === 'qr' || opc.cruzado === true) && !modo,
+      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '',
+      texto = modo == 'qr' ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : modo == 'vivo' ? 'Este celular fica à vista de todos. O líder usa o celular dele.' : m.passe,
+      botao = cruz ? (modo == 'vivo' ? 'Enviar ao líder' : 'Gerar o QR do líder') : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`;
     mostra(
       t.cor,
-      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${cruz ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : m.passe} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${cruz ? 'Gerar o QR do líder' : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
+      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${texto} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${botao}</button></div>`,
     );
     await clica();
-    const j = { opc, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
+    const j = { opc, modo, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
     let atual = null;
     if (m.secreta || cruz) {
       // sem pressa: o líder olha a carta (ou lê o QR) antes de o relógio começar
       for (;;) {
         atual = this.tira(m, opc, usadas);
-        const modo = MODOS[[].concat(atual)[0].modo],
+        const md = MODOS[[].concat(atual)[0].modo],
           troca = j.trocas > 0 && opc.pular !== false ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : '';
         if (cruz)
           mostra(
             t.cor,
-            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.</p>${CRUZADO.caixa(m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">${modo == 'vivo' ? 'Líder: o segredo está no seu celular. Segure para ver.' : 'Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.'}</p>${CRUZADO.html(modo, m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
           );
         else
           mostra(
             t.cor,
-            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${md.nao}</span></p><p>${I.certo}<span>${md.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${md.vai}</button></div></div>`,
           );
         cruz ? CRUZADO.liga(tela) : segura(tela, atual);
         if ((await clica()) == 'vai') break;
@@ -103,9 +109,9 @@ const MINIGAMES = {
       await this.contagem(t, seg);
       j.vista = true;
     }
-    j.extra = await m.prepara?.(t, opc);
+    j.extra = await m.prepara?.(t, opc, j);
     const log = await this.relogio(m, t, j, usadas, atual, seg, praga);
-    return this.confere(m, t, log, cruz);
+    return this.confere(m, t, log, modo == 'qr' && m.quantas?.(opc) > 1);
   },
   // sorteia sem repetir até acabarem. No baralho comum as usadas são guardadas pela palavra; nos outros, pela posição.
   tira(m, opc, u) {
@@ -175,6 +181,12 @@ const MINIGAMES = {
       const area = $('#area'),
         ptE = tela.querySelector('.pt'),
         enche = tela.querySelector('.enche');
+      // ao vivo: o líder recebe o relógio e devolve toques; tudo some quando a vez acaba
+      let desligaVivo = null;
+      if (j.modo == 'vivo') {
+        LIDER.inicio();
+        LIDER.tempo(seg);
+      }
       const numeros = () => tela.querySelectorAll('[data-seg]').forEach((x) => (x.textContent = ultS));
       const escondeu = () => {
         if (document.hidden && !fim) MENU.pausar();
@@ -188,6 +200,8 @@ const MINIGAMES = {
         document.removeEventListener('visibilitychange', escondeu);
         acorda(false);
         m.encerra?.();
+        desligaVivo?.();
+        if (j.modo == 'vivo') LIDER.espera();
       };
       const tenta = (f) => {
         try {
@@ -216,6 +230,7 @@ const MINIGAMES = {
         if (s != ultS) {
           ultS = s;
           numeros();
+          if (j.modo == 'vivo') LIDER.tempo(s);
           if (s <= 10 && s > 0) {
             som.tique();
             tela.classList.add('fim');
@@ -294,8 +309,7 @@ const MINIGAMES = {
           registra(-1);
         }),
       });
-      tela.onclick = (e) => {
-        const a = e.target.closest('[data-a]')?.dataset.a;
+      const age = (a) => {
         if (a == 'ok') j.acertou();
         if (a == 'pula') j.pula();
         if (a == 'multa') j.multa();
@@ -304,6 +318,15 @@ const MINIGAMES = {
           tenta(() => j.outra?.(a));
         }
       };
+      tela.onclick = (e) => age(e.target.closest('[data-a]')?.dataset.a);
+      // toques que chegam do celular do líder: acertar e pular (inclinação), marcar palavra da cartinha, contar negação
+      if (j.modo == 'vivo')
+        desligaVivo = SALA.ouve((x) => {
+          if (x.k != 'acao' || !LIDER.PERMITIDOS.test(x.a || '')) return;
+          if (x.a == 'T+') return j.acertou();
+          if (x.a == 'T-') return j.pula();
+          age(x.a);
+        });
       prox();
     });
   },

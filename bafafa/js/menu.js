@@ -23,7 +23,7 @@ const MENU = {
         n = SALVOS.todos().filter(Boolean).length,
         op = (v, ic, t) => `<button class="op" data-v="${v}"><i>${I[ic]}</i>${t}</button>`;
       const v = await pergunta(
-        `${u ? `<button class="bt" data-v="continuar">Continuar<small>Rodada ${u.s.G.rodada} de ${u.s.G.total}</small></button><button class="bt sol" data-v="novo">Novo jogo</button>` : '<button class="bt" data-v="novo">Novo jogo</button>'}<div class="ops">${op('minigames', 'jogar', 'Minigames')}${op('salvos', 'salvo', `Salvos (${n})`)}${op('opcoes', 'opcoes', 'Opções')}${op('ajuda', 'ajuda', 'Como jogar')}</div>`,
+        `${u ? `<button class="bt" data-v="continuar">Continuar<small>Rodada ${u.s.G.rodada} de ${u.s.G.total}</small></button><button class="bt sol" data-v="novo">Novo jogo</button>` : '<button class="bt" data-v="novo">Novo jogo</button>'}<div class="ops">${op('minigames', 'jogar', 'Minigames')}${op('salvos', 'salvo', `Salvos (${n})`)}${op('aovivo', 'sinal', SALA.ligada ? 'Ao vivo: ligado' : 'Ao vivo')}${op('opcoes', 'opcoes', 'Opções')}${op('ajuda', 'ajuda', 'Como jogar')}</div>`,
       );
       if (v == 'continuar') {
         this.logo(false);
@@ -172,6 +172,10 @@ const MENU = {
       if (k == 'inclinar') await SENSOR.pede();
       OPCOES.troca(k.slice(3), x);
     }
+  },
+  // liga o celular do jogo ao celular do líder pela rede Wi-Fi (veja vivo.js)
+  async aovivo() {
+    await VIVO.hub();
   },
   async ajuda() {
     await pergunta(

@@ -1,5 +1,5 @@
 // js/qr.js — gerador de QR Code local (modo bytes, correção L ou M, versões 1 a 20). Sem rede e sem biblioteca.
-// QR.svg(texto, {nivel: 'L' | 'M', borda: 4}) devolve o <svg> pronto; QR.matriz(texto) devolve as linhas de booleanos.
+// QR.svg(texto ou bytes, {nivel: 'L' | 'M', borda: 4}) devolve o <svg> pronto; QR.matriz(texto ou bytes) devolve as linhas de booleanos.
 const QR = (() => {
   // [código de correção por bloco, blocos], por versão (1 a 20)
   const ECC = {
@@ -151,13 +151,8 @@ const QR = (() => {
     return p;
   };
 
-  // mascara = número de 0 a 7 força a máscara (para testes); sem ele, vale a de menor penalidade
-  function matriz(texto, nivel = 'L', mascara) {
-    const e = ECC[nivel] || ECC.L,
-      bytes = utf8(texto);
-    let v = 1;
-    while (v <= MAX && bytes.length * 8 + 4 + (v < 10 ? 8 : 16) > dados(v, e) * 8) v++;
-    if (v > MAX) throw new Error('Texto grande demais para o QR');
+  // modelo vazio: só os padrões fixos (localizadores, tempo, alinhamento, formato e versão); fn marca onde eles estão
+  function esqueleto(v, e) {
     const tam = v * 4 + 17,
       m = Array.from({ length: tam }, () => new Array(tam).fill(false)),
       fn = Array.from({ length: tam }, () => new Array(tam).fill(false)),
@@ -206,6 +201,18 @@ const QR = (() => {
         poe(k, a, bit(b, i));
       }
     }
+    return { tam, m, fn, formato };
+  }
+  const funcoes = (v) => esqueleto(v, ECC.L).fn;
+
+  // mascara = número de 0 a 7 força a máscara (para testes); sem ele, vale a de menor penalidade
+  function matriz(texto, nivel = 'L', mascara) {
+    const e = ECC[nivel] || ECC.L,
+      bytes = typeof texto == 'string' ? utf8(texto) : Array.from(texto); // texto ou bytes puros
+    let v = 1;
+    while (v <= MAX && bytes.length * 8 + 4 + (v < 10 ? 8 : 16) > dados(v, e) * 8) v++;
+    if (v > MAX) throw new Error('Texto grande demais para o QR');
+    const { tam, m, fn, formato } = esqueleto(v, e);
     const tudo = intercala(codifica(bytes, v, e), v, e);
     for (let i = 0, dir = tam - 1; dir >= 1; dir -= 2) {
       if (dir == 6) dir = 5;
@@ -257,5 +264,5 @@ const QR = (() => {
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
-  return { matriz, svg };
+  return { matriz, svg, funcoes, ECC, brutos, dados, MASCARAS };
 })();

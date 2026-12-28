@@ -9,6 +9,7 @@ MINIGAMES.registra({
     'Só o líder vê a palavra. Se houver limite de negações, a tela conta quantas faltam.',
     'Exemplo, para geladeira: “Não é quente, não é de madeira, não cabe no bolso”.',
     'Não vale dizer o que é, nem com o que se parece. Se disser, um rival aperta a buzina.',
+    'Ao vivo, o líder lê a palavra e toca as negações no próprio celular; este fica com o rival.',
   ],
   passe: 'Passem o celular para o líder, que só vai poder negar.',
   desafios: [
@@ -29,11 +30,15 @@ MINIGAMES.registra({
       padrao: 3,
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.reversa,
+  vivo: true,
   monta(area, carta, j) {
     const total = j.opc.negacoes;
     let ditas = 0;
+    // ao vivo o líder vê a palavra e toca as negações no celular dele; este mostra a contagem ao rival
+    if (j.modo == 'vivo') LIDER.carta(`1~r~${encodeURIComponent(carta)}~${total}`);
     const aviso = () =>
       !total
         ? 'Diga só o que não é'
@@ -51,6 +56,7 @@ MINIGAMES.registra({
       ditas = i < ditas ? i : ditas + 1;
       som.toque();
       pinta();
+      if (j.modo == 'vivo') LIDER.estado({ ditas });
     };
   },
 });

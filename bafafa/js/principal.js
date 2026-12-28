@@ -18,6 +18,7 @@ $('#mapa .zoom').onclick = (e) => {
 for (const b of document.querySelectorAll('#mapa [data-z]')) b.innerHTML = I[b.dataset.z];
 // botão voltar do Android (o APK chama window.__back): fecha a página aberta, pausa o jogo ou sai do app
 window.__back = () => {
+  if (!$('#vivo').hidden) return VIVO.voltar(), true;
   const sair = painel.classList.contains('on') && painel.querySelector('[data-v="sair"]');
   if (pausado) modal.querySelector('[data-v="nao"],[data-v="segue"]')?.click();
   else if (sair) sair.click();

@@ -10,7 +10,7 @@ MINIGAMES.registra({
     'Só o líder vê quais são as palavras do time, em verde.',
     'Ele diz uma palavra e quantas ela liga. Por exemplo: “mar, 2”.',
     'O time toca nas palavras. Errou, volta para o líder. Na bomba, perde 1 ponto e o quadro.',
-    'No modo cruzado, o líder lê o mapa no próprio celular, por um QR, e o time joga neste aqui.',
+    'Com o celular do líder (QR ou ao vivo), o líder vê o mapa no próprio celular e o time joga neste aqui, sem passá-lo adiante.',
   ],
   passe: 'Passem o celular para o líder, sem ninguém espiar.',
   desafios: ['Dicas de até 5 letras', 'O time não pode conversar entre si'],
@@ -50,7 +50,8 @@ MINIGAMES.registra({
   },
   cartao: (palavras) => CRUZADO.agente(palavras.chave, palavras),
   monta(area, palavras, j) {
-    const cruz = CRUZADO.ativo(j.opc),
+    const modo = j.modo,
+      cruz = modo != '',
       itens = palavras.map((p, i) => ({ p, aberta: false, tipo: { A: 'alvo', B: 'bomba', N: 'nada' }[palavras.chave[i]] }));
     let toques = 0,
       aviso = '';
@@ -73,7 +74,7 @@ MINIGAMES.registra({
     };
     // modo cruzado: o mapa está no celular do líder; aqui fica só o quadro do time, sem passar o celular
     const mesa = () => {
-      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${I.qr}QR do líder</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
+      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${modo == 'vivo' ? I.certo + 'Reenviar ao líder' : I.qr + 'QR do líder'}</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
     };
     const qr = () => {
       area.innerHTML = `<div class="aviso">${j.vista ? 'QR do líder' : 'Quadro novo! Líder, leia o QR de novo.'}</div>${CRUZADO.caixa(CRUZADO.agente(palavras.chave, palavras))}<button class="bt sol" data-a="pronto">O líder já leu</button>`;
@@ -82,13 +83,14 @@ MINIGAMES.registra({
     // recebe os toques que o motor não conhece
     j.outra = (a) => {
       if (cruz && a == 'pronto') return (som.toque(), (j.vista = true), (aviso = ''), mesa());
-      if (cruz && a == 'qr') return (som.toque(), qr());
+      if (cruz && a == 'qr') return (som.toque(), modo == 'vivo' ? (LIDER.reenvia(), vibra(20)) : qr());
       if (a == 'lider') return (som.toque(), lider());
       if (a == 'parar') return (som.toque(), devolve('Boa!'));
       if (a[0] == 'n') return (som.toque(), (toques = +a.slice(1)), time());
       const x = itens[+a.slice(1)];
       if (!x || x.aberta) return;
       x.aberta = true;
+      if (modo == 'vivo') LIDER.estado({ abertas: itens.flatMap((y, i) => (y.aberta ? [i] : [])) });
       if (x.tipo == 'bomba') {
         som.boom();
         vibra(400);
@@ -107,7 +109,11 @@ MINIGAMES.registra({
       if (cruz) return ((aviso = ''), mesa());
       --toques ? time() : devolve('Boa!');
     };
-    if (cruz) j.vista ? mesa() : qr();
+    if (modo == 'vivo') {
+      // ao vivo o mapa novo chega sozinho ao líder; o primeiro já foi enviado antes do relógio
+      if (!j.vista) CRUZADO.html('vivo', CRUZADO.agente(palavras.chave, palavras));
+      mesa();
+    } else if (cruz) j.vista ? mesa() : qr();
     else lider();
   },
 });

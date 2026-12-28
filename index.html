@@ -1611,6 +1611,165 @@ div.item:active {
   color: var(--ink);
   font: 700 15px system-ui, sans-serif;
 }
+.espiada .qrcx {
+  width: 100%;
+  max-width: 420px;
+  flex: none;
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+/* ao vivo: pareamento, leitor de QR e tela do celular do líder */
+.op[data-v='aovivo'] {
+  grid-column: span 2;
+}
+#vivo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #17324a;
+  color: #fff;
+  overflow: auto;
+}
+#vivo[hidden] {
+  display: none;
+}
+.qrgrande {
+  align-self: center;
+  width: min(86vw, 52dvh, 360px);
+  background: #fff;
+  border-radius: 22px;
+  padding: 6px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+}
+.qrgrande svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mg small {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.aviso.ok {
+  background: #0f7a55;
+}
+.leitor {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+.leitor video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mira {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.mira i {
+  width: min(78vw, 46dvh);
+  aspect-ratio: 1;
+  border: 4px solid #ffc321;
+  border-radius: 26px;
+  box-shadow: 0 0 0 100vmax rgba(10, 32, 56, 0.55);
+}
+.faixaleitor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(10, 32, 56, 0.92) 35%);
+}
+.faixaleitor b {
+  font: 400 22px/1.1 var(--tit);
+}
+.faixaleitor span {
+  font-size: 15px;
+}
+.erroleitor {
+  min-height: 1.3em;
+  margin: 0;
+  color: #ffd166;
+  font-size: 15px;
+}
+.vvtopo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vvtopo b {
+  font: 400 22px/1.1 var(--tit);
+}
+.vvtopo .livre {
+  flex: 1;
+}
+.vvtopo .mini {
+  flex: none;
+}
+.ponto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  flex: none;
+}
+.ponto.on {
+  background: #3ddc97;
+}
+.vvcentro {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.vvicone svg.i {
+  width: 72px;
+  height: 72px;
+}
+.enviado {
+  flex: 1;
+  min-height: 160px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+}
+.enviado.falhou {
+  background: rgba(179, 22, 58, 0.55);
+}
+.enviado svg.i {
+  width: 44px;
+  height: 44px;
+}
+.enviado b {
+  font: 400 20px/1.1 var(--tit);
+}
+.enviado .bt {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 18px;
+}
+#vivo .testa {
+  flex: 1;
+}
 
 </style>
 </head>
@@ -1625,6 +1784,7 @@ div.item:active {
 <section id="tela" hidden></section>
 <div id="cortina" aria-hidden="true"></div>
 <section id="modal" hidden></section>
+<section id="vivo" hidden></section>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -4581,6 +4741,7 @@ const I = {
   som: sv('<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),
   mudo: sv('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>'),
   olho: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  sinal: sv('<path d="M2 9a15 15 0 0 1 20 0M5.500 12.500a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.500h.01"/>'),
   cartas: sv('<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M7 3h11a2 2 0 0 1 2 2v12"/>'),
   qr: sv('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/>'),
   volta: sv('<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/>'),
@@ -5150,7 +5311,7 @@ const AJUSTES = {
 </script>
 <script>
 // js/qr.js — gerador de QR Code local (modo bytes, correção L ou M, versões 1 a 20). Sem rede e sem biblioteca.
-// QR.svg(texto, {nivel: 'L' | 'M', borda: 4}) devolve o <svg> pronto; QR.matriz(texto) devolve as linhas de booleanos.
+// QR.svg(texto ou bytes, {nivel: 'L' | 'M', borda: 4}) devolve o <svg> pronto; QR.matriz(texto ou bytes) devolve as linhas de booleanos.
 const QR = (() => {
   // [código de correção por bloco, blocos], por versão (1 a 20)
   const ECC = {
@@ -5302,13 +5463,8 @@ const QR = (() => {
     return p;
   };
 
-  // mascara = número de 0 a 7 força a máscara (para testes); sem ele, vale a de menor penalidade
-  function matriz(texto, nivel = 'L', mascara) {
-    const e = ECC[nivel] || ECC.L,
-      bytes = utf8(texto);
-    let v = 1;
-    while (v <= MAX && bytes.length * 8 + 4 + (v < 10 ? 8 : 16) > dados(v, e) * 8) v++;
-    if (v > MAX) throw new Error('Texto grande demais para o QR');
+  // modelo vazio: só os padrões fixos (localizadores, tempo, alinhamento, formato e versão); fn marca onde eles estão
+  function esqueleto(v, e) {
     const tam = v * 4 + 17,
       m = Array.from({ length: tam }, () => new Array(tam).fill(false)),
       fn = Array.from({ length: tam }, () => new Array(tam).fill(false)),
@@ -5357,6 +5513,18 @@ const QR = (() => {
         poe(k, a, bit(b, i));
       }
     }
+    return { tam, m, fn, formato };
+  }
+  const funcoes = (v) => esqueleto(v, ECC.L).fn;
+
+  // mascara = número de 0 a 7 força a máscara (para testes); sem ele, vale a de menor penalidade
+  function matriz(texto, nivel = 'L', mascara) {
+    const e = ECC[nivel] || ECC.L,
+      bytes = typeof texto == 'string' ? utf8(texto) : Array.from(texto); // texto ou bytes puros
+    let v = 1;
+    while (v <= MAX && bytes.length * 8 + 4 + (v < 10 ? 8 : 16) > dados(v, e) * 8) v++;
+    if (v > MAX) throw new Error('Texto grande demais para o QR');
+    const { tam, m, fn, formato } = esqueleto(v, e);
     const tudo = intercala(codifica(bytes, v, e), v, e);
     for (let i = 0, dir = tam - 1; dir >= 1; dir -= 2) {
       if (dir == 6) dir = 5;
@@ -5408,21 +5576,811 @@ const QR = (() => {
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
-  return { matriz, svg };
+  return { matriz, svg, funcoes, ECC, brutos, dados, MASCARAS };
 })();
 
 </script>
 <script>
-// js/cruzado.js — modo cruzado: o líder vê o segredo no próprio celular, lendo um QR com a câmera nativa do aparelho.
-// O jogo não usa câmera nem rede: ele só desenha o QR. O link abre a página estática c/index.html, e o segredo vai depois
-// do # (o navegador não envia essa parte a nenhum servidor).
-const OPC_CRUZADO = { id: 'cruzado', nome: 'Líder no próprio celular', valores: NAO_SIM, padrao: false };
+// js/leitor.js — leitor de QR Code: decodificador próprio (modo bytes, correção L e M, versões 1 a 20) e câmera.
+// Tudo roda no aparelho. LEITOR.decodifica(rgba, largura, altura) devolve o texto ou null;
+// LEITOR.camera(video, aoLer, {bytes}) liga a câmera traseira, lê um quadro a cada 120 ms e para quando aoLer devolver true.
+const LEITOR = (() => {
+  // ---------- campo de Galois GF(256), polinômio 0x11d ----------
+  const EXP = new Uint8Array(512),
+    LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gmul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+  const gdiv = (a, b) => (a ? EXP[LOG[a] + 255 - LOG[b]] : 0);
+
+  // Reed-Solomon: corrige "bloco" (dados + correção, o primeiro byte é o termo de maior grau). Devolve o bloco ou null.
+  function corrige(bloco, g) {
+    const n = bloco.length,
+      S = [];
+    let limpo = true;
+    for (let i = 0; i < g; i++) {
+      let s = 0;
+      for (let k = 0; k < n; k++) s = gmul(s, EXP[i]) ^ bloco[k];
+      S.push(s);
+      if (s) limpo = false;
+    }
+    if (limpo) return bloco;
+    // Berlekamp-Massey: polinômio localizador C
+    let C = [1],
+      B = [1],
+      L = 0,
+      m = 1,
+      b = 1;
+    for (let k = 0; k < g; k++) {
+      let d = S[k];
+      for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, S[k - i]);
+      if (!d) {
+        m++;
+        continue;
+      }
+      const T = C.slice(),
+        f = gdiv(d, b);
+      for (let i = 0; i < B.length; i++) C[i + m] = (C[i + m] || 0) ^ gmul(f, B[i]);
+      if (2 * L <= k) {
+        L = k + 1 - L;
+        B = T;
+        b = d;
+        m = 1;
+      } else m++;
+    }
+    if (!L || L > g / 2) return null;
+    // Chien: onde o localizador zera
+    const graus = [];
+    for (let deg = 0; deg < n; deg++) {
+      let v = 0;
+      for (let i = 0; i < C.length; i++) v ^= gmul(C[i] || 0, EXP[(255 - ((deg * i) % 255)) % 255]);
+      if (!v) graus.push(deg);
+    }
+    if (graus.length != L) return null;
+    // magnitudes: resolve  soma(e_j * X_j^i) = S_i  por eliminação
+    const A = graus.map((_, r) => graus.map((deg) => EXP[(deg * r) % 255]).concat(S[r]));
+    for (let c = 0; c < L; c++) {
+      let p = c;
+      while (p < L && !A[p][c]) p++;
+      if (p == L) return null;
+      [A[c], A[p]] = [A[p], A[c]];
+      const inv = gdiv(1, A[c][c]);
+      A[c] = A[c].map((x) => gmul(x, inv));
+      for (let r = 0; r < L; r++) {
+        if (r == c || !A[r][c]) continue;
+        const f = A[r][c];
+        A[r] = A[r].map((x, i) => x ^ gmul(f, A[c][i]));
+      }
+    }
+    const out = bloco.slice();
+    graus.forEach((deg, j) => (out[n - 1 - deg] ^= A[j][L]));
+    for (let i = 0; i < g; i++) {
+      let s = 0;
+      for (let k = 0; k < n; k++) s = gmul(s, EXP[i]) ^ out[k];
+      if (s) return null;
+    }
+    return out;
+  }
+
+  // ---------- matriz de módulos -> texto ----------
+  const FORMATOS = [];
+  for (let d = 0; d < 32; d++) {
+    let r = d;
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    FORMATOS.push(((d << 10) | r) ^ 0x5412);
+  }
+  const peso = (x) => {
+    let n = 0;
+    for (; x; x &= x - 1) n++;
+    return n;
+  };
+  const cacheFn = {};
+
+  function leFormato(M, tam) {
+    const b1 = [],
+      b2 = [];
+    for (let i = 0; i < 15; i++) {
+      // mesma ordem em que qr.js escreve
+      if (i <= 5) b1.push([8, i]);
+      else if (i == 6) b1.push([8, 7]);
+      else if (i == 7) b1.push([8, 8]);
+      else if (i == 8) b1.push([7, 8]);
+      else b1.push([14 - i, 8]);
+      b2.push(i < 8 ? [tam - 1 - i, 8] : [8, tam - 15 + i]);
+    }
+    const lido = (pos) => pos.reduce((a, [x, y], i) => a | ((M[y][x] ? 1 : 0) << i), 0);
+    let melhor = null;
+    for (const w of [lido(b1), lido(b2)])
+      FORMATOS.forEach((f, d) => {
+        const dist = peso(f ^ w);
+        if (dist <= 3 && (!melhor || dist < melhor.dist)) melhor = { dist, d };
+      });
+    return melhor && { ecc: melhor.d >> 3, mascara: melhor.d & 7 };
+  }
+
+  function decodificaMatriz(M) {
+    const tam = M.length,
+      v = (tam - 17) / 4;
+    if (!Number.isInteger(v) || v < 1 || v > 20) return null;
+    const f = leFormato(M, tam);
+    if (!f || (f.ecc != 1 && f.ecc != 0)) return null;
+    const e = f.ecc == 1 ? QR.ECC.L : QR.ECC.M,
+      fn = (cacheFn[v] ||= QR.funcoes(v)),
+      maskFn = QR.MASCARAS[f.mascara],
+      total = Math.floor(QR.brutos(v) / 8),
+      bits = [];
+    // lê os módulos de dados em zigue-zague, já sem a máscara
+    for (let dir = tam - 1; dir >= 1; dir -= 2) {
+      if (dir == 6) dir = 5;
+      for (let vert = 0; vert < tam; vert++)
+        for (let j = 0; j < 2; j++) {
+          const x = dir - j,
+            y = ((dir + 1) & 2) == 0 ? tam - 1 - vert : vert;
+          if (!fn[y][x] && bits.length < total * 8) bits.push(M[y][x] != maskFn(x, y) ? 1 : 0);
+        }
+    }
+    const cw = [];
+    for (let i = 0; i < total; i++) cw.push(parseInt(bits.slice(i * 8, i * 8 + 8).join(''), 2));
+    // separa os blocos
+    const n = e.bl[v - 1],
+      g = e.cw[v - 1],
+      curtos = n - (total % n),
+      lenCurto = Math.floor(total / n),
+      dl = Array.from({ length: n }, (_, j) => lenCurto - g + (j < curtos ? 0 : 1)),
+      blocos = dl.map(() => []);
+    let k = 0;
+    for (let i = 0; i < Math.max(...dl); i++) for (let j = 0; j < n; j++) if (i < dl[j]) blocos[j].push(cw[k++]);
+    const ecs = dl.map(() => []);
+    for (let i = 0; i < g; i++) for (let j = 0; j < n; j++) ecs[j].push(cw[k++]);
+    const dados = [];
+    for (let j = 0; j < n; j++) {
+      const ok = corrige(blocos[j].concat(ecs[j]), g);
+      if (!ok) return null;
+      dados.push(...ok.slice(0, dl[j]));
+    }
+    // modo bytes: 0100, tamanho de 8 ou 16 bits, bytes
+    const fluxo = dados.map((b) => b.toString(2).padStart(8, '0')).join('');
+    if (fluxo.slice(0, 4) != '0100') return null;
+    const nb = v < 10 ? 8 : 16,
+      cnt = parseInt(fluxo.slice(4, 4 + nb), 2),
+      bytes = [];
+    if (4 + nb + cnt * 8 > fluxo.length) return null;
+    for (let i = 0; i < cnt; i++) bytes.push(parseInt(fluxo.slice(4 + nb + i * 8, 12 + nb + i * 8), 2));
+    return new Uint8Array(bytes);
+  }
+  // texto UTF-8, ou null se os bytes não forem texto
+  const comoTexto = (b) => {
+    if (!b) return null;
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(b);
+    } catch {
+      return null;
+    }
+  };
+
+  // ---------- imagem -> preto e branco ----------
+  function binariza(rgba, w, h) {
+    const cinza = new Uint8Array(w * h);
+    for (let i = 0, p = 0; i < w * h; i++, p += 4) cinza[i] = (rgba[p] * 299 + rgba[p + 1] * 587 + rgba[p + 2] * 114) / 1000;
+    // média local por imagem integral
+    const W = w + 1,
+      I = new Uint32Array(W * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let x = 0; x < w; x++) {
+        s += cinza[y * w + x];
+        I[(y + 1) * W + x + 1] = I[y * W + x + 1] + s;
+      }
+    }
+    const r = Math.max(8, Math.floor(Math.min(w, h) / 10)),
+      bin = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r),
+        y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r),
+          x1 = Math.min(w, x + r + 1),
+          soma = I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0],
+          media = soma / ((x1 - x0) * (y1 - y0));
+        bin[y * w + x] = cinza[y * w + x] < media * 0.9 - 2 ? 1 : 0;
+      }
+    }
+    return { bin, cinza };
+  }
+
+  // ---------- localizadores (os três quadrados grandes) ----------
+  const razao = (r) => {
+    const t = r[0] + r[1] + r[2] + r[3] + r[4];
+    if (t < 7 || r.some((x) => !x)) return 0;
+    const ms = t / 7,
+      tol = ms * 0.6;
+    return Math.abs(r[0] - ms) < tol && Math.abs(r[1] - ms) < tol && Math.abs(r[2] - 3 * ms) < 3 * tol && Math.abs(r[3] - ms) < tol && Math.abs(r[4] - ms) < tol ? ms : 0;
+  };
+  // a partir de um ponto preto, mede preto-branco-preto-branco-preto na direção (dx, dy)
+  function mede(bin, w, h, x, y, dx, dy) {
+    const px = (i) => {
+      const xx = x + dx * i,
+        yy = y + dy * i;
+      return xx < 0 || yy < 0 || xx >= w || yy >= h ? -1 : bin[yy * w + xx];
+    };
+    const cont = (ini, passo, cor) => {
+      let i = ini,
+        n = 0;
+      while (px(i) == cor) {
+        i += passo;
+        n++;
+      }
+      return [n, i];
+    };
+    const [a1, i1] = cont(-1, -1, 1),
+      [a2, i2] = cont(i1, -1, 0),
+      [a3] = cont(i2, -1, 1),
+      [b1, j1] = cont(1, 1, 1),
+      [b2, j2] = cont(j1, 1, 0),
+      [b3] = cont(j2, 1, 1);
+    const run = [a3, a2, a1 + 1 + b1, b2, b3];
+    return { run, centro: (b1 - a1) / 2 };
+  }
+  function acha(bin, w, h) {
+    const cands = [];
+    for (let y = 0; y < h; y++) {
+      const runs = [];
+      let x = 0;
+      while (x < w) {
+        const cor = bin[y * w + x];
+        let n = 1;
+        while (x + n < w && bin[y * w + x + n] == cor) n++;
+        runs.push([cor, x, n]);
+        x += n;
+      }
+      for (let i = 0; i + 4 < runs.length; i++) {
+        if (!runs[i][0]) continue;
+        const r = runs.slice(i, i + 5).map((q) => q[2]);
+        const ms = razao(r);
+        if (!ms) continue;
+        const cx = runs[i + 2][1] + runs[i + 2][2] / 2;
+        // confere na vertical e de novo na horizontal, já no centro
+        const v = mede(bin, w, h, Math.floor(cx), y, 0, 1);
+        const msV = razao(v.run);
+        if (!msV || Math.abs(msV - ms) > ms * 0.6) continue;
+        const cy = y + v.centro + 0.5,
+          hh = mede(bin, w, h, Math.floor(cx), Math.floor(cy), 1, 0),
+          msH = razao(hh.run);
+        if (!msH) continue;
+        const px = Math.floor(cx) + hh.centro + 0.5;
+        const alvo = cands.find((c) => Math.hypot(c.x - px, c.y - cy) < Math.max(ms, c.ms) * 2.5);
+        if (alvo) {
+          alvo.x = (alvo.x * alvo.n + px) / (alvo.n + 1);
+          alvo.y = (alvo.y * alvo.n + cy) / (alvo.n + 1);
+          alvo.ms = (alvo.ms * alvo.n + (msH + msV) / 2) / (alvo.n + 1);
+          alvo.n++;
+        } else cands.push({ x: px, y: cy, ms: (msH + msV) / 2, n: 1 });
+      }
+    }
+    return cands.filter((c) => c.n >= 2).sort((a, b) => b.n - a.n).slice(0, 9);
+  }
+  // escolhe os três que formam um canto reto; devolve [cantoSuperiorEsquerdo, superiorDireito, inferiorEsquerdo]
+  function triplas(c) {
+    const r = [];
+    for (let a = 0; a < c.length; a++)
+      for (let b = a + 1; b < c.length; b++)
+        for (let d = b + 1; d < c.length; d++) {
+          const P = [c[a], c[b], c[d]],
+            ms = P.map((p) => p.ms);
+          if (Math.max(...ms) > Math.min(...ms) * 1.8) continue;
+          const dist = (i, j) => Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y);
+          // o canto é o oposto do lado maior
+          const lados = [dist(1, 2), dist(0, 2), dist(0, 1)],
+            canto = lados.indexOf(Math.max(...lados)),
+            o = [0, 1, 2].filter((i) => i != canto),
+            q1 = dist(canto, o[0]),
+            q2 = dist(canto, o[1]),
+            hip = Math.max(...lados);
+          const erro = Math.abs(hip * hip - q1 * q1 - q2 * q2) / (hip * hip) + Math.abs(q1 - q2) / Math.max(q1, q2);
+          if (erro > 0.55) continue;
+          const TL = P[canto];
+          let A = P[o[0]],
+            B = P[o[1]];
+          if ((A.x - TL.x) * (B.y - TL.y) - (A.y - TL.y) * (B.x - TL.x) < 0) [A, B] = [B, A];
+          r.push({ erro, p: [TL, A, B] });
+        }
+    return r.sort((a, b) => a.erro - b.erro).slice(0, 4);
+  }
+
+  // ---------- projeção módulo -> pixel ----------
+  // resolve a homografia que leva 4 pontos (u,v) para (x,y)
+  function homografia(src, dst) {
+    const A = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = src[i],
+        [x, y] = dst[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x, x]);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y, y]);
+    }
+    for (let c = 0; c < 8; c++) {
+      let p = c;
+      for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-9) return null;
+      [A[c], A[p]] = [A[p], A[c]];
+      for (let r = 0; r < 8; r++) {
+        if (r == c) continue;
+        const f = A[r][c] / A[c][c];
+        for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k];
+      }
+    }
+    const h = A.map((r, i) => r[8] / r[i]);
+    return (u, v) => {
+      const d = h[6] * u + h[7] * v + 1;
+      return [(h[0] * u + h[1] * v + h[2]) / d, (h[3] * u + h[4] * v + h[5]) / d];
+    };
+  }
+  // lê o brilho no centro de cada módulo (média de 5 pontos, com interpolação) e decide preto ou branco
+  // comparando com a média dos módulos vizinhos, o que aguenta sombra e brilho desigual
+  function amostra(cinza, w, h, proj, tam) {
+    const g = new Float32Array(tam * tam);
+    const ler = (x, y) => {
+      x = Math.min(w - 1.001, Math.max(0, x - 0.5));
+      y = Math.min(h - 1.001, Math.max(0, y - 0.5));
+      const xi = Math.floor(x),
+        yi = Math.floor(y),
+        fx = x - xi,
+        fy = y - yi,
+        p = yi * w + xi;
+      return cinza[p] * (1 - fx) * (1 - fy) + cinza[p + 1] * fx * (1 - fy) + cinza[p + w] * (1 - fx) * fy + cinza[p + w + 1] * fx * fy;
+    };
+    const desl = [[0, 0], [-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]];
+    for (let r = 0; r < tam; r++)
+      for (let c = 0; c < tam; c++) {
+        let s = 0;
+        for (const [du, dv] of desl) {
+          const [x, y] = proj(c + 0.5 + du, r + 0.5 + dv);
+          s += ler(x, y);
+        }
+        g[r * tam + c] = s / 5;
+      }
+    const W = tam + 1,
+      I = new Float64Array(W * W);
+    for (let y = 0; y < tam; y++) {
+      let s = 0;
+      for (let x = 0; x < tam; x++) {
+        s += g[y * tam + x];
+        I[(y + 1) * W + x + 1] = I[y * W + x + 1] + s;
+      }
+    }
+    const R = 6,
+      M = [];
+    for (let y = 0; y < tam; y++) {
+      const y0 = Math.max(0, y - R),
+        y1 = Math.min(tam, y + R + 1),
+        linha = [];
+      for (let x = 0; x < tam; x++) {
+        const x0 = Math.max(0, x - R),
+          x1 = Math.min(tam, x + R + 1),
+          media = (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((x1 - x0) * (y1 - y0));
+        linha.push(g[y * tam + x] < media);
+      }
+      M.push(linha);
+    }
+    return M;
+  }
+  // procura o padrão de alinhamento perto do ponto previsto
+  function alinhamento(bin, w, h, prev, ex, ey, ms) {
+    const dado = (x, y) => {
+      const xi = Math.floor(x),
+        yi = Math.floor(y);
+      return xi < 0 || yi < 0 || xi >= w || yi >= h ? -1 : bin[yi * w + xi];
+    };
+    let melhor = null;
+    const R = ms * 3.5;
+    for (let oy = -R; oy <= R; oy += Math.max(0.5, ms / 6))
+      for (let ox = -R; ox <= R; ox += Math.max(0.5, ms / 6)) {
+        const cx = prev[0] + ox,
+          cy = prev[1] + oy;
+        let ok = 0;
+        for (let dy = -2; dy <= 2; dy++)
+          for (let dx = -2; dx <= 2; dx++) {
+            const escuro = Math.max(Math.abs(dx), Math.abs(dy)) != 1 ? 1 : 0;
+            if (dado(cx + dx * ex[0] + dy * ey[0], cy + dx * ex[1] + dy * ey[1]) == escuro) ok++;
+          }
+        const dist = Math.hypot(ox, oy);
+        if (!melhor || ok > melhor.ok || (ok == melhor.ok && dist < melhor.dist)) melhor = { ok, cx, cy, dist };
+      }
+    return melhor && melhor.ok >= 23 ? [melhor.cx, melhor.cy] : null;
+  }
+
+  function tentaTripla([TL, TR, BL], bin, cinza, w, h) {
+    // a largura do módulo foi medida na horizontal e na vertical; com o código girado ela fica maior (até 1,41 vezes)
+    const ang = Math.atan2(TR.y - TL.y, TR.x - TL.x),
+      k = Math.max(Math.abs(Math.cos(ang)), Math.abs(Math.sin(ang))),
+      ms = ((TL.ms + TR.ms + BL.ms) / 3) * k,
+      dTR = Math.hypot(TR.x - TL.x, TR.y - TL.y) / (((TL.ms + TR.ms) / 2) * k),
+      dBL = Math.hypot(BL.x - TL.x, BL.y - TL.y) / (((TL.ms + BL.ms) / 2) * k),
+      v = Math.round((((dTR + dBL) / 2 + 7 - 17) / 4)),
+      tentativas = [];
+    for (const vv of [v, v - 1, v + 1]) if (vv >= 1 && vv <= 20 && !tentativas.includes(vv)) tentativas.push(vv);
+    for (const vv of tentativas) {
+      const tam = 17 + 4 * vv,
+        ex = [(TR.x - TL.x) / (tam - 7), (TR.y - TL.y) / (tam - 7)],
+        ey = [(BL.x - TL.x) / (tam - 7), (BL.y - TL.y) / (tam - 7)],
+        prev = [TL.x + ex[0] * (tam - 10) + ey[0] * (tam - 10), TL.y + ex[1] * (tam - 10) + ey[1] * (tam - 10)],
+        pontos = [[3.5, 3.5], [tam - 3.5, 3.5], [3.5, tam - 3.5]],
+        destino = [[TL.x, TL.y], [TR.x, TR.y], [BL.x, BL.y]];
+      // com o alinhamento a projeção ganha perspectiva; sem ele, fica afim
+      const al = vv >= 2 ? alinhamento(bin, w, h, prev, ex, ey, ms) : null;
+      const opcoes = [];
+      if (al) opcoes.push([[...pontos, [tam - 6.5, tam - 6.5]], [...destino, al]]);
+      opcoes.push([[...pontos, [tam - 3.5, tam - 3.5]], [...destino, [TR.x + BL.x - TL.x, TR.y + BL.y - TL.y]]]);
+      for (const [s, d] of opcoes) {
+        const proj = homografia(s, d);
+        if (!proj) continue;
+        const M = amostra(cinza, w, h, proj, tam);
+        const t = decodificaMatriz(M) || decodificaMatriz(M.map((_, r) => M.map((l) => l[r]))); // ou a imagem espelhada
+        if (t) return t;
+      }
+    }
+    return null;
+  }
+
+  // devolve o texto lido; com {bytes: true}, devolve os bytes puros (Uint8Array)
+  function decodifica(rgba, w, h, { bytes = false } = {}) {
+    const { bin, cinza } = binariza(rgba, w, h),
+      cands = acha(bin, w, h);
+    if (cands.length < 3) return null;
+    for (const t of triplas(cands)) {
+      const b = tentaTripla(t.p, bin, cinza, w, h);
+      if (b) {
+        if (bytes) return b;
+        const txt = comoTexto(b);
+        if (txt != null) return txt;
+      }
+    }
+    return null;
+  }
+
+  // ---------- câmera ----------
+  const disponivel = () => !!(navigator.mediaDevices?.getUserMedia && window.isSecureContext);
+  // liga a câmera traseira no <video> e chama aoLer(texto) a cada QR lido, até devolver true. Devolve {para()}.
+  async function camera(video, aoLer, { bytes = false } = {}) {
+    if (!disponivel()) throw new Error('semcamera');
+    const fluxo = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
+    video.srcObject = fluxo;
+    video.setAttribute('playsinline', '');
+    video.muted = true;
+    await video.play().catch(() => {});
+    const cv = document.createElement('canvas'),
+      cx = cv.getContext('2d', { willReadFrequently: true });
+    let fim = false,
+      ocupado = false,
+      detector = null;
+    try {
+      if (!bytes && 'BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] });
+    } catch {}
+    const para = () => {
+      if (fim) return;
+      fim = true;
+      clearInterval(tique);
+      fluxo.getTracks().forEach((t) => t.stop());
+      video.srcObject = null;
+    };
+    const tique = setInterval(async () => {
+      if (fim || ocupado || video.readyState < 2 || !video.videoWidth) return;
+      ocupado = true;
+      try {
+        const k = Math.min(1, 800 / video.videoWidth);
+        cv.width = Math.round(video.videoWidth * k);
+        cv.height = Math.round(video.videoHeight * k);
+        cx.drawImage(video, 0, 0, cv.width, cv.height);
+        let txt = null;
+        if (detector) txt = (await detector.detect(cv).catch(() => []))[0]?.rawValue ?? null;
+        if (txt == null) {
+          const im = cx.getImageData(0, 0, cv.width, cv.height);
+          txt = decodifica(im.data, cv.width, cv.height, { bytes });
+        }
+        if (txt != null && !fim && (await aoLer(txt))) para();
+      } finally {
+        ocupado = false;
+      }
+    }, 120);
+    return { para };
+  }
+  return { decodifica, decodificaMatriz: (M) => comoTexto(decodificaMatriz(M)), camera, disponivel };
+})();
+
+</script>
+<script>
+// js/sala.js — sala ao vivo: dois celulares na mesma rede Wi-Fi conversam direto (WebRTC), sem servidor.
+// O pareamento é feito por dois QR Codes (um em cada sentido), então nada sai da rede local:
+//   1. o celular do jogo (papel 'jogo') chama criar() e mostra o código da oferta;
+//   2. o celular do líder (papel 'lider') lê esse código, chama aceita() e mostra o código da resposta;
+//   3. o celular do jogo lê a resposta e chama conclui(). O canal abre e a sala fica ligada.
+// Os códigos são bytes (veja SINAL) pequenos o bastante para um QR de versão 5 ou 6.
+const SINAL = {
+  // tira do SDP só o que importa para um canal de dados: credenciais, impressão digital e endereços
+  codifica(sdp, tipo) {
+    const pega = (re) => (sdp.match(re) || [])[1];
+    const ufrag = pega(/^a=ice-ufrag:(\S+)/m),
+      pwd = pega(/^a=ice-pwd:(\S+)/m),
+      fp = pega(/^a=fingerprint:sha-256 ([0-9A-Fa-f:]+)/m);
+    if (!ufrag || !pwd || !fp) throw new Error('sdp');
+    const cands = [];
+    for (const m of sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gm)) {
+      const [, host, porta] = m;
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) cands.push({ k: 0, b: host.split('.').map(Number), porta: +porta });
+      else if (/^[0-9a-f-]{36}\.local$/i.test(host)) cands.push({ k: 1, b: host.slice(0, 36).replace(/-/g, '').match(/../g).map((h) => parseInt(h, 16)), porta: +porta });
+      else if (host.length < 200 && !host.includes(':')) cands.push({ k: 2, b: [...new TextEncoder().encode(host)], porta: +porta });
+    }
+    if (!cands.length) throw new Error('semrede');
+    const a = [0x10 | tipo],
+      txt = (s) => {
+        const b = [...new TextEncoder().encode(s)];
+        a.push(b.length, ...b);
+      };
+    txt(ufrag);
+    txt(pwd);
+    a.push(...fp.split(':').map((h) => parseInt(h, 16)));
+    const usados = cands.slice(0, 6);
+    a.push(usados.length);
+    for (const c of usados) {
+      a.push(c.k);
+      if (c.k == 2) a.push(c.b.length);
+      a.push(...c.b, c.porta >> 8, c.porta & 255);
+    }
+    return Uint8Array.from(a);
+  },
+  // devolve {tipo, sdp} no formato que o Chrome entende, ou lança erro se não for um código nosso
+  decodifica(bytes) {
+    if (!bytes || bytes.length < 40 || bytes[0] >> 4 != 1) throw new Error('codigo');
+    let i = 1;
+    const tipo = bytes[0] & 15,
+      txt = () => {
+        const n = bytes[i++],
+          s = new TextDecoder().decode(bytes.slice(i, i + n));
+        i += n;
+        return s;
+      };
+    const ufrag = txt(),
+      pwd = txt(),
+      hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join(''),
+      fp = [...bytes.slice(i, i + 32)].map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join(':');
+    i += 32;
+    const n = bytes[i++],
+      cands = [];
+    for (let c = 0; c < n; c++) {
+      const k = bytes[i++];
+      let host;
+      if (k == 0) host = [...bytes.slice(i, i + 4)].join('.'), (i += 4);
+      else if (k == 1) {
+        const h = hex(bytes.slice(i, i + 16));
+        host = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}.local`;
+        i += 16;
+      } else {
+        const l = bytes[i++];
+        host = new TextDecoder().decode(bytes.slice(i, i + l));
+        i += l;
+      }
+      cands.push({ host, porta: (bytes[i] << 8) | bytes[i + 1] });
+      i += 2;
+    }
+    if (i > bytes.length || !cands.length) throw new Error('codigo');
+    const linhas = [
+      'v=0',
+      `o=- ${Math.floor(Math.random() * 1e15)} 2 IN IP4 127.0.0.1`,
+      's=-',
+      't=0 0',
+      'a=group:BUNDLE 0',
+      'a=extmap-allow-mixed',
+      'a=msid-semantic: WMS',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+      'c=IN IP4 0.0.0.0',
+      `a=ice-ufrag:${ufrag}`,
+      `a=ice-pwd:${pwd}`,
+      'a=ice-options:trickle',
+      `a=fingerprint:sha-256 ${fp}`,
+      `a=setup:${tipo == 0 ? 'actpass' : 'active'}`,
+      'a=mid:0',
+      'a=sctp-port:5000',
+      'a=max-message-size:262144',
+      ...cands.map((c, k) => `a=candidate:${k + 1} 1 udp ${2122260223 - k * 256} ${c.host} ${c.porta} typ host generation 0`),
+      'a=end-of-candidates',
+    ];
+    return { tipo, sdp: linhas.join('\r\n') + '\r\n' };
+  },
+};
+
+const SALA = {
+  estado: 'fora', // fora | pareando | ligada | caiu
+  papel: '', // 'jogo' (anfitrião) ou 'lider' (convidado)
+  pc: null,
+  canal: null,
+  ultimo: 0,
+  batida: 0,
+  motivo: '',
+  info: '', // o que o pareamento achou: ajuda a entender por que não conectou
+  _msg: new Set(),
+  _est: new Set(),
+  get ligada() {
+    return this.estado == 'ligada';
+  },
+  disponivel: () => typeof RTCPeerConnection != 'undefined',
+  ouve(f) {
+    this._msg.add(f);
+    return () => this._msg.delete(f);
+  },
+  aoEstado(f) {
+    this._est.add(f);
+    return () => this._est.delete(f);
+  },
+  _muda(e, motivo = '') {
+    if (this.estado == e) return;
+    this.estado = e;
+    this.motivo = motivo;
+    this._est.forEach((f) => f(e));
+  },
+  envia(obj) {
+    try {
+      if (this.canal?.readyState != 'open') return false;
+      this.canal.send(JSON.stringify(obj));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  _prepara(papel) {
+    this.fecha(true);
+    this.papel = papel;
+    this._muda('pareando');
+    this.pc = new RTCPeerConnection({ iceServers: [], bundlePolicy: 'max-bundle' });
+    this.pc.onconnectionstatechange = () => {
+      const s = this.pc?.connectionState;
+      if (s == 'failed' || s == 'closed') this._cai('conexao');
+    };
+  },
+  _liga(canal) {
+    this.canal = canal;
+    canal.onopen = () => {
+      this.ultimo = Date.now();
+      this._muda('ligada');
+      this.batida = setInterval(() => {
+        if (Date.now() - this.ultimo > 9000) return this._cai('silencio');
+        this.envia({ k: 'p' });
+      }, 2000);
+    };
+    canal.onclose = () => this._cai('canal');
+    canal.onmessage = (e) => {
+      this.ultimo = Date.now();
+      let m;
+      try {
+        m = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      if (m.k != 'p') this._msg.forEach((f) => f(m));
+    };
+  },
+  _cai(motivo) {
+    if (this.estado == 'fora') return;
+    clearInterval(this.batida);
+    if (this.estado == 'ligada' || this.estado == 'pareando') this._muda('caiu', motivo);
+  },
+  // espera o Chrome juntar os endereços da rede: termina quando acaba, ou 0,7 s depois do primeiro endereço, ou em 8 s
+  _espera() {
+    return new Promise((ok) => {
+      const pc = this.pc;
+      let t2 = 0;
+      const fim = () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        pc.removeEventListener('icegatheringstatechange', ver);
+        pc.removeEventListener('icecandidate', cand);
+        ok();
+      };
+      const ver = () => pc.iceGatheringState == 'complete' && fim(),
+        cand = (e) => e.candidate && !t2 && (t2 = setTimeout(fim, 700)),
+        t1 = setTimeout(fim, 8000);
+      if (pc.iceGatheringState == 'complete') return fim();
+      pc.addEventListener('icegatheringstatechange', ver);
+      pc.addEventListener('icecandidate', cand);
+    });
+  },
+  _resume(sdp) {
+    const c = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) \d+ typ host/gm)].map((m) => m[1]);
+    this.info = c.length ? c.map((h) => (h.endsWith('.local') ? 'nome .local' : h)).join(', ') : 'nenhum endereço';
+  },
+  // celular do jogo: devolve os bytes da oferta, para virarem QR
+  async criar() {
+    this._prepara('jogo');
+    this._liga(this.pc.createDataChannel('bafafa'));
+    await this.pc.setLocalDescription(await this.pc.createOffer());
+    await this._espera();
+    this._resume(this.pc.localDescription.sdp);
+    return SINAL.codifica(this.pc.localDescription.sdp, 0);
+  },
+  // celular do líder: recebe a oferta e devolve os bytes da resposta
+  async aceita(bytes) {
+    const { tipo, sdp } = SINAL.decodifica(bytes);
+    if (tipo != 0) throw new Error('codigo');
+    this._prepara('lider');
+    this.pc.ondatachannel = (e) => this._liga(e.channel);
+    await this.pc.setRemoteDescription({ type: 'offer', sdp });
+    await this.pc.setLocalDescription(await this.pc.createAnswer());
+    await this._espera();
+    this._resume(this.pc.localDescription.sdp);
+    return SINAL.codifica(this.pc.localDescription.sdp, 1);
+  },
+  // celular do jogo: recebe a resposta; o canal abre sozinho em seguida
+  async conclui(bytes) {
+    const { tipo, sdp } = SINAL.decodifica(bytes);
+    if (tipo != 1 || this.papel != 'jogo' || !this.pc) throw new Error('codigo');
+    await this.pc.setRemoteDescription({ type: 'answer', sdp });
+  },
+  // espera a sala ligar (ou desistir)
+  espera(ms = 15000) {
+    return new Promise((ok) => {
+      if (this.ligada) return ok(true);
+      let t;
+      const sai = (v) => {
+        clearTimeout(t);
+        off();
+        ok(v);
+      };
+      const off = this.aoEstado((e) => (e == 'ligada' ? sai(true) : e == 'caiu' || e == 'fora' ? sai(false) : 0));
+      t = setTimeout(() => sai(false), ms);
+    });
+  },
+  fecha(silencio = false) {
+    clearInterval(this.batida);
+    try {
+      this.canal?.close();
+      this.pc?.close();
+    } catch {}
+    this.canal = this.pc = null;
+    if (!silencio) this._muda('fora');
+    else this.estado = 'fora';
+  },
+};
+
+</script>
+<script>
+// js/cruzado.js — celular do líder: o segredo (palavra, mapa, cartinha) vai para o aparelho do líder, de dois jeitos.
+//  'qr'   o jogo desenha um QR; o líder lê com a câmera nativa do próprio celular e abre a página estática c/index.html.
+//         O segredo vai depois do # do link, então o navegador não o envia a nenhum servidor.
+//  'vivo' os dois celulares estão ligados na mesma rede (sala.js e vivo.js) e o segredo vai direto, sem QR a cada palavra.
+// O formato do segredo é o mesmo nos dois: 1~tipo~dados (m/d palavras, a mapa, t tabu, r vice-versa, s na testa).
+const OPC_CRUZADO = {
+  id: 'cruzado',
+  nome: 'Celular do líder',
+  valores: [
+    [false, 'Não'],
+    ['qr', 'QR'],
+    ['vivo', 'Ao vivo'],
+  ],
+  padrao: false,
+};
+// minigames em que o QR não faz sentido (dependem de resposta na hora): só o modo ao vivo
+const OPC_VIVO = {
+  id: 'cruzado',
+  nome: 'Celular do líder',
+  valores: [
+    [false, 'Não'],
+    ['vivo', 'Ao vivo'],
+  ],
+  padrao: false,
+};
 const CRUZADO = {
   chave: 'bafafaCartaoUrl',
   seg: 12, // segundos que o QR fica à mostra
   // na web (https) a pasta c/ fica ao lado do jogo; no APK é preciso informar o endereço nas Opções
   padrao() {
-    if (!/^https?:$/.test(location.protocol)) return '';
+    // no APK o jogo roda em https://appassets..., que só serve o próprio jogo: não há pasta c/ ali
+    if (!/^https?:$/.test(location.protocol) || location.hostname == 'appassets.androidplatform.net') return '';
     const dir = location.pathname.replace(/[^/]*$/, '').replace(/\/bafafa\/$/, '/');
     return location.origin + dir + 'c/';
   },
@@ -5434,18 +6392,25 @@ const CRUZADO = {
     v = String(v || '').trim();
     v ? guarda.poe(this.chave, v) : guarda.tira(this.chave);
   },
+  // 'vivo' (sala ligada), 'qr' (endereço do cartão conhecido) ou '' (jogo normal)
+  modo(opc) {
+    if (opc.cruzado === 'vivo') return LIDER.ativo ? 'vivo' : '';
+    if (opc.cruzado === 'qr' || opc.cruzado === true) return this.url() ? 'qr' : '';
+    return '';
+  },
   ativo(opc) {
-    return !!opc.cruzado && !!this.url();
+    return this.modo(opc) != '';
   },
   campoHTML() {
     const aqui = this.padrao();
     return `<div class="seg cartao"><span>Endereço do cartão (modo cruzado)</span><input id="cartao-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${aqui || 'https://usuario.github.io/repositorio/c/'}" value="${esc(String(guarda.le(this.chave, '') || ''))}"></div><p class="nota">${aqui ? 'Deixe em branco para usar a pasta c/ deste jogo.' : 'Informe o endereço da pasta c/ publicada (por exemplo, no GitHub Pages).'}</p>`;
   },
 
-  // ---- o que vai no QR ----
+  // ---- o que vai no QR (ou direto, no modo ao vivo) ----
   link(tipo, partes) {
     return `${this.url()}#1~${tipo}~${partes.join('~')}`;
   },
+  payload: (link) => link.slice(link.indexOf('#') + 1),
   // palavras do baralho: cada uma começa pela letra da categoria
   cartinha(modo, cartas) {
     return this.link(
@@ -5456,6 +6421,14 @@ const CRUZADO = {
   // chave: uma letra por palavra (A do time, B bomba, N nada)
   agente(chave, palavras) {
     return this.link('a', [chave, ...palavras.map(encodeURIComponent)]);
+  },
+
+  // O que aparece no lugar da carta secreta: o QR (modo 'qr') ou o aviso de que a palavra foi ao celular do líder ('vivo').
+  // Chamar CRUZADO.liga(raiz) depois de pôr o HTML na tela.
+  html(modo, link, estado) {
+    if (modo != 'vivo') return this.caixa(link);
+    const ok = LIDER.carta(this.payload(link), estado);
+    return `<div class="enviado${ok ? '' : ' falhou'}"><i>${ok ? I.certo : I.xis}</i><b>${ok ? 'Enviado ao celular do líder' : 'Não chegou ao celular do líder'}</b><span>${ok ? 'Ele vê o segredo lá. Os outros não olham.' : 'Toque em Reenviar.'}</span><button type="button" class="bt clar" data-reenvia>Reenviar</button></div>`;
   },
 
   // ---- o QR na tela: escondido até tocar, some sozinho ----
@@ -5469,6 +6442,12 @@ const CRUZADO = {
     return `<div class="qrcx" data-qr><div class="qrimg" aria-hidden="true">${svg}</div><button type="button" class="qrcapa">${I.olho}<span>Toque para mostrar o QR</span><small>Fica ${this.seg} segundos na tela. Só o líder olha.</small></button><i class="qrbarra"></i></div>`;
   },
   liga(raiz) {
+    const re = raiz.querySelector('[data-reenvia]');
+    if (re)
+      re.onclick = () => {
+        som.toque();
+        re.textContent = LIDER.reenvia() ? 'Reenviado' : 'Sem conexão';
+      };
     const cx = raiz.querySelector('[data-qr]');
     if (!cx) return;
     let t = 0;
@@ -5521,7 +6500,8 @@ document.addEventListener('input', (e) => e.target?.id == 'cartao-url' && CRUZAD
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
-//  cartao(carta, opc)      modo cruzado (js/cruzado.js): devolve o link que vira o QR do líder. Sem ele, o minigame não tem modo cruzado
+//  cartao(carta, opc)      celular do líder (js/cruzado.js): devolve o link com o segredo, que vira QR ou segue direto ao líder (ao vivo).
+//  vivo: true              o minigame trata o modo ao vivo por conta própria (j.modo == 'vivo'; LIDER.carta() manda o segredo)
 //  j.entrada(carta, ok)    registra uma palavra na conferência do fim da vez; j.termina() encerra a vez na hora
 //  j.aoFim = () => ...     roda quando o tempo acaba ou a vez termina (para registrar o que sobrou)
 const MINIGAMES = {
@@ -5572,32 +6552,37 @@ const MINIGAMES = {
       praga = mal ? `<div class="aviso">Desafio! ${mal}.</div>` : '';
     t.extra = 0;
     t.mal = false;
-    // modo cruzado: o líder lê o segredo no próprio celular; sem endereço do cartão, joga do jeito normal
-    const cruz = !!m.cartao && CRUZADO.ativo(opc),
-      semUrl = !!m.cartao && opc.cruzado && !cruz,
-      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '';
+    // celular do líder: por QR, ou ao vivo (sala ligada). Sem endereço do cartão, ou sem sala, joga do jeito normal.
+    const aceita = !!(m.cartao || m.vivo);
+    if (aceita && opc.cruzado === 'vivo' && !LIDER.ativo) await VIVO.garante(m);
+    const modo = aceita ? CRUZADO.modo(opc) : '',
+      cruz = !!m.cartao && modo != '',
+      semUrl = !!m.cartao && (opc.cruzado === 'qr' || opc.cruzado === true) && !modo,
+      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '',
+      texto = modo == 'qr' ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : modo == 'vivo' ? 'Este celular fica à vista de todos. O líder usa o celular dele.' : m.passe,
+      botao = cruz ? (modo == 'vivo' ? 'Enviar ao líder' : 'Gerar o QR do líder') : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`;
     mostra(
       t.cor,
-      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${cruz ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : m.passe} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${cruz ? 'Gerar o QR do líder' : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
+      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${texto} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${botao}</button></div>`,
     );
     await clica();
-    const j = { opc, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
+    const j = { opc, modo, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
     let atual = null;
     if (m.secreta || cruz) {
       // sem pressa: o líder olha a carta (ou lê o QR) antes de o relógio começar
       for (;;) {
         atual = this.tira(m, opc, usadas);
-        const modo = MODOS[[].concat(atual)[0].modo],
+        const md = MODOS[[].concat(atual)[0].modo],
           troca = j.trocas > 0 && opc.pular !== false ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : '';
         if (cruz)
           mostra(
             t.cor,
-            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.</p>${CRUZADO.caixa(m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">${modo == 'vivo' ? 'Líder: o segredo está no seu celular. Segure para ver.' : 'Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.'}</p>${CRUZADO.html(modo, m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
           );
         else
           mostra(
             t.cor,
-            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${md.nao}</span></p><p>${I.certo}<span>${md.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${md.vai}</button></div></div>`,
           );
         cruz ? CRUZADO.liga(tela) : segura(tela, atual);
         if ((await clica()) == 'vai') break;
@@ -5606,9 +6591,9 @@ const MINIGAMES = {
       await this.contagem(t, seg);
       j.vista = true;
     }
-    j.extra = await m.prepara?.(t, opc);
+    j.extra = await m.prepara?.(t, opc, j);
     const log = await this.relogio(m, t, j, usadas, atual, seg, praga);
-    return this.confere(m, t, log, cruz);
+    return this.confere(m, t, log, modo == 'qr' && m.quantas?.(opc) > 1);
   },
   // sorteia sem repetir até acabarem. No baralho comum as usadas são guardadas pela palavra; nos outros, pela posição.
   tira(m, opc, u) {
@@ -5678,6 +6663,12 @@ const MINIGAMES = {
       const area = $('#area'),
         ptE = tela.querySelector('.pt'),
         enche = tela.querySelector('.enche');
+      // ao vivo: o líder recebe o relógio e devolve toques; tudo some quando a vez acaba
+      let desligaVivo = null;
+      if (j.modo == 'vivo') {
+        LIDER.inicio();
+        LIDER.tempo(seg);
+      }
       const numeros = () => tela.querySelectorAll('[data-seg]').forEach((x) => (x.textContent = ultS));
       const escondeu = () => {
         if (document.hidden && !fim) MENU.pausar();
@@ -5691,6 +6682,8 @@ const MINIGAMES = {
         document.removeEventListener('visibilitychange', escondeu);
         acorda(false);
         m.encerra?.();
+        desligaVivo?.();
+        if (j.modo == 'vivo') LIDER.espera();
       };
       const tenta = (f) => {
         try {
@@ -5719,6 +6712,7 @@ const MINIGAMES = {
         if (s != ultS) {
           ultS = s;
           numeros();
+          if (j.modo == 'vivo') LIDER.tempo(s);
           if (s <= 10 && s > 0) {
             som.tique();
             tela.classList.add('fim');
@@ -5797,8 +6791,7 @@ const MINIGAMES = {
           registra(-1);
         }),
       });
-      tela.onclick = (e) => {
-        const a = e.target.closest('[data-a]')?.dataset.a;
+      const age = (a) => {
         if (a == 'ok') j.acertou();
         if (a == 'pula') j.pula();
         if (a == 'multa') j.multa();
@@ -5807,6 +6800,15 @@ const MINIGAMES = {
           tenta(() => j.outra?.(a));
         }
       };
+      tela.onclick = (e) => age(e.target.closest('[data-a]')?.dataset.a);
+      // toques que chegam do celular do líder: acertar e pular (inclinação), marcar palavra da cartinha, contar negação
+      if (j.modo == 'vivo')
+        desligaVivo = SALA.ouve((x) => {
+          if (x.k != 'acao' || !LIDER.PERMITIDOS.test(x.a || '')) return;
+          if (x.a == 'T+') return j.acertou();
+          if (x.a == 'T-') return j.pula();
+          age(x.a);
+        });
       prox();
     });
   },
@@ -5945,6 +6947,22 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
       md = MODOS[[].concat(carta)[0].modo],
       vai = varias ? jogaVarias : joga;
     if (j.vista) return vai(area, carta, j);
+    // celular do líder: ao vivo a palavra nova chega sozinha e o jogo segue; por QR, o líder lê o QR da palavra nova
+    if (this.cartao && j.modo == 'vivo') {
+      CRUZADO.html('vivo', this.cartao(carta, j.opc));
+      vai(area, carta, j);
+      return j.numeros();
+    }
+    if (this.cartao && j.modo == 'qr') {
+      area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div><p class="txt">Líder: leia o QR com a câmera do seu celular. Os outros não olham.</p>${CRUZADO.html('qr', this.cartao(carta, j.opc))}<div class="linha">${botaoTroca(j, carta)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
+      CRUZADO.liga(area);
+      area.querySelector('[data-vai]').onclick = () => {
+        som.toque();
+        vai(area, carta, j);
+        j.numeros();
+      };
+      return;
+    }
     area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
     segura(area, carta);
     area.querySelector('[data-vai]').onclick = () => {
@@ -5959,10 +6977,11 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
 
 // ---------- trocas ----------
 const rotuloTroca = (j) => {
-  const nome = j.opc.cartinha > 1 || j.opc.cruzado ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
+  const nome = j.opc.cartinha > 1 ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
   return j.trocas > LIVRE / 2 ? nome : `${nome} (${j.trocas})`;
 };
-const botaoTroca = (j) => (j.trocas > 0 && !CRUZADO.ativo(j.opc) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
+// numa cartinha com o celular do líder a troca no meio da vez não existe: ele já leu as palavras
+const botaoTroca = (j, carta) => (j.trocas > 0 && !(j.modo && Array.isArray(carta)) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
 
 // ---------- carta secreta: segurar para ver, soltar para esconder ----------
 const faixaDaCategoria = (cat) => {
@@ -5988,7 +7007,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
+      dentro.innerHTML = typeof carta == 'function' ? carta() : Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -6020,7 +7039,19 @@ function espia(area, carta) {
 }
 
 // ---------- jogando ----------
+// rever a palavra no modo cruzado: o QR de novo, para o líder ler outra vez (fecha sozinho em 12 s)
+function espiaQR(area, carta, j) {
+  area.querySelector('.espiada')?.remove();
+  const o = document.createElement('div');
+  o.className = 'espiada';
+  o.innerHTML = `<p>Líder: leia o QR de novo.</p>${CRUZADO.caixa(CRUZADO.cartinha(carta.modo, [carta]))}<button type="button" class="bt clar" data-fecha>Fechar</button>`;
+  o.querySelector('[data-fecha]').onclick = () => o.remove();
+  area.append(o);
+  CRUZADO.liga(o);
+  setTimeout(() => o.remove(), (CRUZADO.seg + 3) * 1000);
+}
 function joga(area, carta, j) {
+  const modo = j.modo;
   if (carta.modo == 'desenho' && j.opc.onde != 'papel') lousa(area, j);
   else {
     const [t, d] = MODOS[carta.modo].dica;
@@ -6028,10 +7059,13 @@ function joga(area, carta, j) {
   }
   area.insertAdjacentHTML(
     'beforeend',
-    `<div class="linha"><button class="bt clar" data-ver>Ver palavra</button>${botaoTroca(j)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
+    `<div class="linha"><button class="bt clar" data-ver>${modo == 'qr' ? 'QR do líder' : modo == 'vivo' ? 'Reenviar ao líder' : 'Ver palavra'}</button>${botaoTroca(j, carta)}</div><button class="bt ok" data-a="ok">Acertaram</button>`,
   );
   area.querySelector('[data-ver]').onclick = () => {
     som.toque();
+    if (modo == 'qr') return espiaQR(area, carta, j);
+    // ao vivo: manda de novo; se a conexão caiu, a palavra aparece aqui mesmo por 5 segundos
+    if (modo == 'vivo' && LIDER.reenvia()) return vibra(20);
     espia(area, carta);
   };
 }
@@ -6039,7 +7073,7 @@ function joga(area, carta, j) {
 // Com todas acertadas a vez termina. No modo cruzado as palavras estão só no celular do líder: aqui só se conta
 // os acertos, e a conferência do fim da vez pede para marcar quais foram.
 function jogaVarias(area, cartas, j) {
-  const cruz = CRUZADO.ativo(j.opc),
+  const cruz = !!j.modo,
     md = MODOS[cartas[0].modo],
     n = cartas.length,
     feitas = new Set();
@@ -6048,6 +7082,7 @@ function jogaVarias(area, cartas, j) {
     feitas.add(k);
     som.certo();
     j.entrada(cartas[k], true);
+    if (j.modo == 'vivo') LIDER.estado({ feitas: [...feitas] });
     if (feitas.size == n) return j.termina();
     lista();
   };
@@ -6071,9 +7106,9 @@ function jogaVarias(area, cartas, j) {
       };
     });
   };
-  area.innerHTML = `<div class="dica"><b>${cruz ? 'Líder: faça a mímica das palavras do seu celular' : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
+  area.innerHTML = `<div class="dica"><b>${cruz ? `Líder: ${md.dica[0].toLowerCase()} das palavras do seu celular` : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
   lista();
-  // acerto por palavra (botões c0, c1...) ou, no modo cruzado, só a contagem (a primeira que falta)
+  // acerto por palavra (botões c0, c1...; ao vivo, o próprio líder toca em cada uma) ou, por QR, só a contagem
   j.outra = (a) => (a == 'mais' ? marca(cartas.findIndex((_, k) => !feitas.has(k))) : a[0] == 'c' ? marca(+a.slice(1)) : null);
   // no fim, o que sobrou entra na conferência como não acertado
   j.aoFim = () => cartas.forEach((c, k) => !feitas.has(k) && j.entrada(c, false));
@@ -6184,6 +7219,7 @@ MINIGAMES.registra(
       'Só o líder vê a palavra: segure a carta para olhar e solte para esconder.',
       'Nada de fala, gestos, letras ou números.',
       'No fim da vez, os desenhos aparecem com as respostas.',
+      'Com o celular do líder, ele vê a palavra no próprio celular (por QR ou ao vivo) e desenha neste aqui. Por QR, cada palavra nova pede um QR novo; ao vivo, ela chega sozinha.',
     ],
     passe: 'Passem o celular para o líder, que vai desenhar.',
     desafios: [
@@ -6193,7 +7229,8 @@ MINIGAMES.registra(
       'Desenhe só com linhas retas',
     ],
     modo: 'desenho',
-    opcoes: [OPC_ONDE],
+    opcoes: [OPC_ONDE, OPC_CRUZADO],
+    cartao: (c) => CRUZADO.cartinha('desenho', [].concat(c)),
     cartas: baralhoCom(PALAVRAS.desenho, 'O', { 'ilha deserta': 'P', 'banda de rock': 'P' }),
   }),
 );
@@ -6207,7 +7244,7 @@ MINIGAMES.registra({
   cor: '#7a4be0',
   icone: 'boca',
   resumo: 'Faça o time falar a palavra sem usar as proibidas.',
-  regras: ['O líder dá as dicas.', 'Um rival olha a tela e aperta a buzina se ouvir palavra proibida.'],
+  regras: ['O líder dá as dicas.', 'Um rival olha a tela e aperta a buzina se ouvir palavra proibida.', 'Ao vivo, o líder lê a carta no próprio celular e o rival fica com este.'],
   passe: 'Passem o celular para o líder, que vai dar as dicas.',
   desafios: ['Dê as dicas sussurrando', 'Dê as dicas cantando'],
   opcoes: [
@@ -6222,10 +7259,15 @@ MINIGAMES.registra({
       padrao: 5,
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.tabu,
   texto: (c) => c.p,
-  monta(area, carta, { opc }) {
+  vivo: true,
+  monta(area, carta, j) {
+    const opc = j.opc;
+    // ao vivo o líder vê a palavra e as proibidas no celular dele; aqui o rival confere e aperta a buzina
+    if (j.modo == 'vivo') LIDER.carta(`1~t~${[carta.p, ...carta.x.slice(0, opc.proibidas)].map(encodeURIComponent).join('~')}`);
     area.innerHTML = `<div class="carta nova"><div class="pal">${esc(carta.p)}</div><div class="proib" aria-label="Palavras proibidas">${carta.x
       .slice(0, opc.proibidas)
       .map((x) => `<span>${esc(x)}</span>`)
@@ -6248,7 +7290,7 @@ MINIGAMES.registra(
     regras: [
       'Só o líder vê a palavra: segure a carta para olhar e solte para esconder.',
       'Nenhum som, nem apontar para objetos.',
-      'Na cartinha de 3 ou 5 palavras, o líder vê todas antes de começar e o time acerta na ordem que quiser.',
+      'Na cartinha de 3 ou 5 palavras, o líder vê todas antes de começar e o time acerta na ordem que quiser. Ao vivo, o líder marca no próprio celular cada palavra que o time acertou.',
       'Deixe o celular à vista: a cor do time esvazia junto com o tempo.',
     ],
     passe: 'Passem o celular para o líder, que vai fazer a mímica.',
@@ -6261,8 +7303,7 @@ MINIGAMES.registra(
     ],
     modo: 'mimica',
     opcoes: [OPC_CARTINHA, OPC_CRUZADO],
-    // no modo cruzado o líder recebe tudo de uma vez no QR, então a vez é sempre uma cartinha
-    quantas: (opc) => (opc.cartinha > 1 ? opc.cartinha : CRUZADO.ativo(opc) ? 5 : 1),
+    quantas: (opc) => opc.cartinha,
     cartao: (c) => CRUZADO.cartinha('mimica', [].concat(c)),
     cartas: baralhoCom(PALAVRAS.mimica, 'A', { estátua: 'O' }),
   }),
@@ -6281,6 +7322,7 @@ MINIGAMES.registra({
   regras: [
     'O líder não olha a tela. O time vê a palavra.',
     'O líder pergunta e o time só responde sim, não ou talvez.',
+    'Ao vivo, o celular do líder é o que vai na testa e mede a inclinação; este fica com o time.',
   ],
   passe: 'O líder pega o celular e fica de frente para o time.',
   desafios: ['O time só responde com gestos', 'O time só responde cantando'],
@@ -6316,13 +7358,16 @@ MINIGAMES.registra({
       padrao: 'chao',
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.testa,
+  vivo: true,
   vale: (c, opc) => opc.tema == 'tudo' || c.tema == opc.tema,
   texto: (c) => c.p,
 
   // antes do relógio: liga o sensor, espera o celular ficar em pé na testa e conta 3, 2, 1
-  async prepara(t, opc) {
+  async prepara(t, opc, j) {
+    if (j?.modo == 'vivo') return this.preparaAoVivo(opc);
     const inclina = await SENSOR.liga(),
       frente = opc.gesto != 'teto',
       pula = opc.pular !== false;
@@ -6347,6 +7392,22 @@ MINIGAMES.registra({
     }
     return { inclina, giro: inclina ? this.giro() : 0 };
   },
+  // ao vivo o sensor é o do celular do líder, que vai na testa; este celular fica com o time, com a palavra e a contagem
+  async preparaAoVivo(opc) {
+    LIDER.testa({ fase: 'prep', gesto: opc.gesto, pula: opc.pular !== false });
+    mostra(
+      this.cor,
+      `<div class="mg c"><h2>Celular do líder na testa</h2><p class="txt">O líder põe o celular dele na testa, deitado e com a tela virada para o time. Quando ele ficar pronto, a contagem começa.</p><div class="aviso">Aguardando o celular do líder…</div></div>`,
+    );
+    const r = await LIDER.aguarda((m) => m.k == 'testa' && m.fase == 'pronto', 40000);
+    for (const n of [3, 2, 1]) {
+      mostra(this.cor, `<div class="mg c"><div class="conta321">${n}</div><p class="txt">${r?.sensor ? 'O líder inclina o celular dele para acertar ou pular.' : 'Alguém do time toca nos botões deste celular.'}</p></div>`);
+      LIDER.testa({ fase: 'cont', n });
+      som.tique();
+      await pausa(800);
+    }
+    return { inclina: false, giro: 0, remoto: true };
+  },
   // de que lado o celular está deitado, para a palavra aparecer de pé para o time
   giro() {
     const { lado, pe } = SENSOR.ultimo;
@@ -6357,6 +7418,7 @@ MINIGAMES.registra({
     const { inclina, giro } = j.extra,
       ps = carta.p.split(' '),
       maior = Math.max(...ps.map((p) => p.length), 4);
+    if (j.modo == 'vivo') LIDER.carta(`1~s~${encodeURIComponent(carta.p)}`);
     area.innerHTML = `<div class="testa"><div class="gira${giro ? ' deitado' : ''}" style="--g:${giro}deg"><div class="pal" style="--n:${maior};--l:${ps.length}">${esc(carta.p)}</div></div></div>${inclina ? '' : `<div class="linha">${botaoPular(j.opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`}`;
     if (!inclina || SENSOR.aoMudar) return;
     let pronto = true;
@@ -6391,6 +7453,7 @@ MINIGAMES.registra({
     'Só o líder vê a palavra. Se houver limite de negações, a tela conta quantas faltam.',
     'Exemplo, para geladeira: “Não é quente, não é de madeira, não cabe no bolso”.',
     'Não vale dizer o que é, nem com o que se parece. Se disser, um rival aperta a buzina.',
+    'Ao vivo, o líder lê a palavra e toca as negações no próprio celular; este fica com o rival.',
   ],
   passe: 'Passem o celular para o líder, que só vai poder negar.',
   desafios: [
@@ -6411,11 +7474,15 @@ MINIGAMES.registra({
       padrao: 3,
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.reversa,
+  vivo: true,
   monta(area, carta, j) {
     const total = j.opc.negacoes;
     let ditas = 0;
+    // ao vivo o líder vê a palavra e toca as negações no celular dele; este mostra a contagem ao rival
+    if (j.modo == 'vivo') LIDER.carta(`1~r~${encodeURIComponent(carta)}~${total}`);
     const aviso = () =>
       !total
         ? 'Diga só o que não é'
@@ -6433,6 +7500,7 @@ MINIGAMES.registra({
       ditas = i < ditas ? i : ditas + 1;
       som.toque();
       pinta();
+      if (j.modo == 'vivo') LIDER.estado({ ditas });
     };
   },
 });
@@ -6451,7 +7519,7 @@ MINIGAMES.registra({
     'Só o líder vê quais são as palavras do time, em verde.',
     'Ele diz uma palavra e quantas ela liga. Por exemplo: “mar, 2”.',
     'O time toca nas palavras. Errou, volta para o líder. Na bomba, perde 1 ponto e o quadro.',
-    'No modo cruzado, o líder lê o mapa no próprio celular, por um QR, e o time joga neste aqui.',
+    'Com o celular do líder (QR ou ao vivo), o líder vê o mapa no próprio celular e o time joga neste aqui, sem passá-lo adiante.',
   ],
   passe: 'Passem o celular para o líder, sem ninguém espiar.',
   desafios: ['Dicas de até 5 letras', 'O time não pode conversar entre si'],
@@ -6491,7 +7559,8 @@ MINIGAMES.registra({
   },
   cartao: (palavras) => CRUZADO.agente(palavras.chave, palavras),
   monta(area, palavras, j) {
-    const cruz = CRUZADO.ativo(j.opc),
+    const modo = j.modo,
+      cruz = modo != '',
       itens = palavras.map((p, i) => ({ p, aberta: false, tipo: { A: 'alvo', B: 'bomba', N: 'nada' }[palavras.chave[i]] }));
     let toques = 0,
       aviso = '';
@@ -6514,7 +7583,7 @@ MINIGAMES.registra({
     };
     // modo cruzado: o mapa está no celular do líder; aqui fica só o quadro do time, sem passar o celular
     const mesa = () => {
-      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${I.qr}QR do líder</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
+      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${modo == 'vivo' ? I.certo + 'Reenviar ao líder' : I.qr + 'QR do líder'}</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
     };
     const qr = () => {
       area.innerHTML = `<div class="aviso">${j.vista ? 'QR do líder' : 'Quadro novo! Líder, leia o QR de novo.'}</div>${CRUZADO.caixa(CRUZADO.agente(palavras.chave, palavras))}<button class="bt sol" data-a="pronto">O líder já leu</button>`;
@@ -6523,13 +7592,14 @@ MINIGAMES.registra({
     // recebe os toques que o motor não conhece
     j.outra = (a) => {
       if (cruz && a == 'pronto') return (som.toque(), (j.vista = true), (aviso = ''), mesa());
-      if (cruz && a == 'qr') return (som.toque(), qr());
+      if (cruz && a == 'qr') return (som.toque(), modo == 'vivo' ? (LIDER.reenvia(), vibra(20)) : qr());
       if (a == 'lider') return (som.toque(), lider());
       if (a == 'parar') return (som.toque(), devolve('Boa!'));
       if (a[0] == 'n') return (som.toque(), (toques = +a.slice(1)), time());
       const x = itens[+a.slice(1)];
       if (!x || x.aberta) return;
       x.aberta = true;
+      if (modo == 'vivo') LIDER.estado({ abertas: itens.flatMap((y, i) => (y.aberta ? [i] : [])) });
       if (x.tipo == 'bomba') {
         som.boom();
         vibra(400);
@@ -6548,10 +7618,480 @@ MINIGAMES.registra({
       if (cruz) return ((aviso = ''), mesa());
       --toques ? time() : devolve('Boa!');
     };
-    if (cruz) j.vista ? mesa() : qr();
+    if (modo == 'vivo') {
+      // ao vivo o mapa novo chega sozinho ao líder; o primeiro já foi enviado antes do relógio
+      if (!j.vista) CRUZADO.html('vivo', CRUZADO.agente(palavras.chave, palavras));
+      mesa();
+    } else if (cruz) j.vista ? mesa() : qr();
     else lider();
   },
 });
+
+</script>
+<script>
+// js/vivo.js — modo ao vivo: telas de pareamento (QR + câmera), tela do celular do líder e o que o jogo envia a ele.
+// Papéis: o celular do JOGO roda a partida e fica à vista de todos; o celular do LÍDER recebe o segredo
+// (palavra, mapa, cartinha) e devolve toques e inclinações. Veja sala.js para a conexão em si.
+const vivoEl = $('#vivo');
+
+// ---------- o que o jogo manda ao líder ----------
+const LIDER = {
+  ultima: null,
+  get ativo() {
+    return SALA.ligada && SALA.papel == 'jogo';
+  },
+  // palavra, mapa ou cartinha; "estado" opcional acompanha (palavras já abertas, acertos, negações)
+  carta(payload, estado = {}) {
+    this.ultima = { k: 'cartao', d: payload, e: estado };
+    return SALA.envia(this.ultima);
+  },
+  reenvia() {
+    return this.ultima ? SALA.envia(this.ultima) : false;
+  },
+  estado: (e) => SALA.envia({ k: 'est', e }),
+  tempo: (s) => SALA.envia({ k: 's', s }),
+  inicio: () => SALA.envia({ k: 'ini' }),
+  espera(msg = '') {
+    this.ultima = null;
+    return SALA.envia({ k: 'espera', msg });
+  },
+  testa: (m) => SALA.envia({ k: 'testa', ...m }),
+  // espera uma mensagem do líder que satisfaça "ok"; devolve-a, ou null se passar o prazo
+  aguarda(ok, ms = 20000) {
+    return new Promise((res) => {
+      const fim = (v) => {
+        clearTimeout(t);
+        off();
+        res(v);
+      };
+      const off = SALA.ouve((m) => ok(m) && fim(m)),
+        t = setTimeout(() => fim(null), ms);
+    });
+  },
+  // toques do líder viram os mesmos data-a dos botões do jogo; só passam os que o líder pode dar
+  PERMITIDOS: /^(c\d{1,2}|n\d{1,2}|T[+-])$/,
+};
+
+// ---------- telas cheias do pareamento ----------
+const VIVO = {
+  mostra(html) {
+    vivoEl.hidden = false;
+    vivoEl.innerHTML = html;
+  },
+  esconde() {
+    vivoEl.hidden = true;
+    vivoEl.innerHTML = '';
+    vivoEl.onclick = null;
+  },
+  clica() {
+    return new Promise(
+      (ok) =>
+        (vivoEl.onclick = (e) => {
+          const b = e.target.closest('[data-v]');
+          if (!b || b.disabled) return;
+          som.toque();
+          vivoEl.onclick = null;
+          ok(b.dataset.v);
+        }),
+    );
+  },
+  // o botão voltar do Android: cancela o que estiver aberto aqui
+  voltar() {
+    vivoEl.querySelector('[data-v="cancela"],[data-v="sair"]')?.click();
+  },
+  erro(e) {
+    const n = e?.name || e?.message || '';
+    if (n == 'NotAllowedError' || n == 'SecurityError') return 'A câmera foi negada. Libere a câmera para o Bafafá nas configurações do aparelho e tente de novo.';
+    if (n == 'NotFoundError' || n == 'OverconstrainedError') return 'Este aparelho não tem câmera disponível.';
+    if (n == 'semcamera') return 'Aqui a câmera não está disponível. Use o app Bafafá atualizado ou abra o jogo por um endereço https.';
+    if (n == 'semwebrtc') return 'Este aparelho não consegue criar a conexão direta (WebRTC).';
+    if (n == 'semrede') return 'O aparelho não achou nenhum endereço de rede. Conecte-se ao Wi-Fi.';
+    if (n == 'codigo') return 'Esse QR não serve para isso.';
+    return 'Algo falhou: ' + (n || 'erro desconhecido') + '.';
+  },
+  aviso: (titulo, texto, botoes) => `<div class="mg c"><h2>${titulo}</h2><p class="txt">${texto}</p>${botoes}</div>`,
+  // abrir a câmera cedo faz o navegador mostrar os endereços reais da rede em vez de nomes .local
+  async quente() {
+    if (!SALA.disponivel()) throw new Error('semwebrtc');
+    if (!LEITOR.disponivel()) throw new Error('semcamera');
+    return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+  },
+  // câmera + leitor de QR. "tipo": 0 lê a oferta da sala, 1 lê a resposta. "processa" roda com a câmera ainda ligada.
+  async le(titulo, dica, tipo, processa) {
+    this.mostra(
+      `<div class="leitor"><video muted playsinline></video><div class="mira"><i></i></div><div class="faixaleitor"><b>${titulo}</b><span>${dica}</span><p class="erroleitor" role="status"></p><button class="bt clar" data-v="cancela">Cancelar</button></div></div>`,
+    );
+    const video = vivoEl.querySelector('video'),
+      msg = vivoEl.querySelector('.erroleitor');
+    let cam = null,
+      saiu = false;
+    const lido = new Promise(async (ok) => {
+      try {
+        cam = await LEITOR.camera(
+          video,
+          async (b) => {
+            let s;
+            try {
+              s = SINAL.decodifica(b);
+            } catch {
+              msg.textContent = 'Esse QR não é do Bafafá.';
+              return false;
+            }
+            if (s.tipo != tipo) {
+              msg.textContent = tipo == 0 ? 'Esse é o QR de resposta. Leia o QR da sala.' : 'Esse é o QR da sala. Leia o da resposta.';
+              return false;
+            }
+            try {
+              ok({ valor: processa ? await processa(b) : b });
+            } catch (e) {
+              ok({ erro: e });
+            }
+            return true;
+          },
+          { bytes: true },
+        );
+        if (saiu) cam.para();
+      } catch (e) {
+        ok({ erro: e });
+      }
+    });
+    const v = await Promise.race([lido, this.clica()]);
+    saiu = true;
+    cam?.para();
+    vivoEl.onclick = null;
+    if (v?.erro) throw v.erro;
+    return v?.valor ?? null;
+  },
+  qr(bytes) {
+    return `<div class="qrgrande">${QR.svg(bytes, { borda: 3 })}</div>`;
+  },
+
+  // celular do JOGO: mostra o QR da sala, lê a resposta do líder e espera a conexão
+  async criarSala() {
+    for (;;) {
+      this.mostra('<div class="mg c"><h2>Preparando a sala…</h2><p class="txt">Se o aparelho pedir a câmera, permita: ela só serve para ler o QR do outro celular.</p></div>');
+      let bytes;
+      try {
+        const q = await this.quente();
+        try {
+          bytes = await SALA.criar();
+        } finally {
+          q.getTracks().forEach((t) => t.stop());
+        }
+      } catch (e) {
+        SALA.fecha();
+        this.mostra(this.aviso('Não deu', this.erro(e), '<button class="bt" data-v="de novo">Tentar de novo</button><button class="bt clar" data-v="cancela">Cancelar</button>'));
+        if ((await this.clica()) == 'cancela') return this.esconde(), false;
+        continue;
+      }
+      for (;;) {
+        this.mostra(
+          `<div class="mg c"><h2>1. Mostre este QR</h2><p class="txt">No outro celular, que será o do líder: <b>Ao vivo › Entrar numa sala</b>, e aponte a câmera para cá. Os dois precisam estar no mesmo Wi-Fi.</p>${this.qr(bytes)}<button class="bt sol" data-v="ler">2. Ler a resposta do líder</button><button class="bt clar" data-v="cancela">Cancelar</button></div>`,
+        );
+        if ((await this.clica()) == 'cancela') return SALA.fecha(), this.esconde(), false;
+        let ligou = false;
+        try {
+          const r = await this.le('Aponte para o QR do celular do líder', 'Ele aparece depois que o líder lê o QR da sala.', 1, async (b) => {
+            await SALA.conclui(b);
+            return true;
+          });
+          if (!r) continue;
+          this.mostra('<div class="mg c"><h2>Conectando…</h2></div>');
+          ligou = await SALA.espera(15000);
+        } catch (e) {
+          this.mostra(this.aviso('Não deu', this.erro(e), '<button class="bt" data-v="ok">Voltar</button>'));
+          await this.clica();
+          continue;
+        }
+        if (ligou) {
+          this.mostra('<div class="mg c"><h2>Conectado!</h2><p class="txt">O celular do líder está ligado a este jogo.</p></div>');
+          await pausa(1100);
+          this.esconde();
+          return true;
+        }
+        this.mostra(
+          this.aviso(
+            'Não conectou',
+            `Confira se os dois celulares estão no mesmo Wi-Fi (ou um no ponto de acesso do outro) e se a rede não bloqueia a comunicação entre aparelhos.<br><small>Endereços vistos aqui: ${esc(SALA.info || '—')}</small>`,
+            '<button class="bt" data-v="de novo">Tentar de novo</button><button class="bt clar" data-v="cancela">Cancelar</button>',
+          ),
+        );
+        if ((await this.clica()) == 'cancela') return SALA.fecha(), this.esconde(), false;
+        break; // gera uma sala nova
+      }
+    }
+  },
+
+  // celular do LÍDER: lê a sala, mostra a resposta e, ao ligar, vira a tela do líder
+  async entrarSala() {
+    for (;;) {
+      let resp;
+      try {
+        resp = await this.le('Aponte para o QR da sala', 'No celular do jogo: Ao vivo › Criar sala.', 0, (b) => SALA.aceita(b));
+      } catch (e) {
+        SALA.fecha();
+        this.mostra(this.aviso('Não deu', this.erro(e), '<button class="bt" data-v="de novo">Tentar de novo</button><button class="bt clar" data-v="cancela">Cancelar</button>'));
+        if ((await this.clica()) == 'cancela') return this.esconde(), false;
+        continue;
+      }
+      if (!resp) return SALA.fecha(), this.esconde(), false;
+      this.mostra(
+        `<div class="mg c"><h2>Agora mostre este QR</h2><p class="txt">No celular do jogo, toque em <b>2. Ler a resposta do líder</b> e aponte para cá.</p>${this.qr(resp)}<p class="txt">Aguardando a conexão…</p><button class="bt clar" data-v="cancela">Cancelar</button></div>`,
+      );
+      const r = await Promise.race([SALA.espera(120000).then((ok) => (ok ? 'ok' : 'falhou')), this.clica()]);
+      if (r == 'ok') {
+        await CONVIDADO.abre();
+        return true;
+      }
+      SALA.fecha();
+      if (r == 'cancela') return this.esconde(), false;
+      this.mostra(
+        this.aviso('Não conectou', `Confira se os dois celulares estão no mesmo Wi-Fi.<br><small>Endereços vistos aqui: ${esc(SALA.info || '—')}</small>`, '<button class="bt" data-v="de novo">Tentar de novo</button><button class="bt clar" data-v="cancela">Cancelar</button>'),
+      );
+      if ((await this.clica()) == 'cancela') return this.esconde(), false;
+    }
+  },
+
+  // página do menu: criar, entrar ou desligar
+  async hub() {
+    for (;;) {
+      const lig = SALA.ligada,
+        quem = SALA.papel == 'jogo' ? 'celular do jogo' : 'celular do líder';
+      const v = await pergunta(
+        `${cabeca('Ao vivo')}<p class="nota">Liga dois celulares na mesma rede Wi-Fi. O celular do jogo fica à vista de todos; o do líder mostra o segredo e não precisa passar de mão em mão.</p>${
+          lig
+            ? `<div class="aviso ok">Conectado: este é o ${quem}.</div><button class="bt clar" data-v="desliga">Desligar</button>`
+            : `<div class="itens"><button class="item" data-v="criar"><span class="ic" style="--k:#1593d2">${I.sinal}</span><span><b>Criar sala</b><small>Este celular é o do jogo</small></span></button><button class="item" data-v="entrar"><span class="ic" style="--k:#cc5f00">${I.olho}</span><span><b>Entrar numa sala</b><small>Este celular é o do líder</small></span></button></div>`
+        }<p class="nota">Cada minigame com “Celular do líder: Ao vivo” usa esta conexão. Nada sai da sua rede.</p>`,
+        'aovivo',
+      );
+      if (v == 'sair') return;
+      if (v == 'desliga') SALA.fecha();
+      if (v == 'criar') await this.criarSala();
+      if (v == 'entrar') await this.entrarSala();
+    }
+  },
+
+  // antes de uma vez ao vivo: se a sala não estiver ligada, oferece ligar ou jogar do jeito normal. Devolve true se ligou.
+  async garante(m) {
+    if (LIDER.ativo) return true;
+    for (;;) {
+      mostra(
+        m.cor,
+        `<div class="mg c"><h2>Celular do líder</h2><p class="txt">${SALA.estado == 'caiu' ? 'A conexão com o celular do líder caiu.' : 'Este minigame está no modo ao vivo, mas nenhum celular de líder está ligado.'}</p><button class="bt sol" data-v="criar">Ligar agora</button><button class="bt clar" data-v="normal">Jogar sem o celular do líder</button></div>`,
+      );
+      const v = await clica();
+      if (v == 'normal') return false;
+      tela.hidden = true;
+      const ok = await this.criarSala();
+      if (ok) return true;
+    }
+  },
+};
+
+// ---------- tela do celular do líder ----------
+const CONVIDADO = {
+  d: null,
+  fase: 'espera', // espera | pre (antes do relógio) | jogo
+  s: null,
+  e: { feitas: new Set(), abertas: new Set(), ditas: 0 },
+  testa: null,
+  saindo: 0,
+  fim: null,
+  analisa(p) {
+    const t = p.split('~');
+    if (t[0] != '1') return null;
+    const dec = (x) => {
+      try {
+        return decodeURIComponent(x);
+      } catch {
+        return x;
+      }
+    };
+    if (t[1] == 'm' || t[1] == 'd') {
+      const modo = t[1] == 'm' ? 'mimica' : 'desenho';
+      return { t: t[1], cartas: t.slice(2).map((x) => ({ cat: CATEGORIAS[x[0]] ? x[0] : 'P', p: dec(x.slice(1)), modo })) };
+    }
+    if (t[1] == 'a') return { t: 'a', chave: t[2], palavras: t.slice(3).map(dec) };
+    if (t[1] == 't') return { t: 't', p: dec(t[2]), x: t.slice(3).map(dec) };
+    if (t[1] == 'r') return { t: 'r', p: dec(t[2]), n: +t[3] || 0 };
+    if (t[1] == 's') return { t: 's', p: dec(t[2]) };
+    return null;
+  },
+  abre() {
+    return new Promise((ok) => {
+      this.fim = ok;
+      this.d = null;
+      this.fase = 'espera';
+      this.s = null;
+      const off = [SALA.ouve((m) => this.msg(m)), SALA.aoEstado(() => this.desenha())];
+      this.limpa = () => {
+        off.forEach((f) => f());
+        SENSOR.para();
+        VIVO.esconde();
+        this.fim = null;
+        ok();
+      };
+      vivoEl.onclick = (e) => {
+        const a = e.target.closest('[data-a]')?.dataset.a;
+        if (a) return this.toca(a);
+        const v = e.target.closest('[data-v]')?.dataset.v;
+        if (v == 'sair') {
+          // dois toques seguidos, para não sair sem querer
+          if (Date.now() - this.saindo < 3000) {
+            SALA.fecha();
+            return this.limpa();
+          }
+          this.saindo = Date.now();
+          e.target.closest('[data-v]').textContent = 'Toque de novo';
+        }
+        if (v == 'religar') {
+          this.limpa();
+          VIVO.entrarSala();
+        }
+      };
+      this.desenha();
+    });
+  },
+  msg(m) {
+    if (m.k == 'cartao') {
+      this.d = this.analisa(m.d);
+      this.e = { feitas: new Set(m.e?.feitas || []), abertas: new Set(m.e?.abertas || []), ditas: m.e?.ditas | 0 };
+      if (this.fase == 'espera') this.fase = 'pre';
+      if (this.d?.t == 's') this.palavraTesta();
+    } else if (m.k == 'est') {
+      if (m.e?.feitas) this.e.feitas = new Set(m.e.feitas);
+      if (m.e?.abertas) this.e.abertas = new Set(m.e.abertas);
+      if (m.e?.ditas != null) this.e.ditas = m.e.ditas;
+    } else if (m.k == 'ini') this.fase = 'jogo';
+    else if (m.k == 's') this.s = m.s;
+    else if (m.k == 'espera') {
+      this.d = null;
+      this.fase = 'espera';
+      this.s = null;
+      this.testa = null;
+      SENSOR.para();
+    } else if (m.k == 'testa') return this.msgTesta(m);
+    this.desenha();
+  },
+  toca(a) {
+    if (!LIDER.PERMITIDOS.test(a)) return;
+    som.toque();
+    if (a[0] == 'c') this.e.feitas.add(+a.slice(1));
+    if (a[0] == 'n') {
+      const i = +a.slice(1);
+      this.e.ditas = i < this.e.ditas ? i : this.e.ditas + 1;
+    }
+    SALA.envia({ k: 'acao', a });
+    this.desenha();
+  },
+  // ---- Na testa: o sensor está neste celular ----
+  async msgTesta(m) {
+    if (m.fase == 'prep') {
+      this.testa = { frente: m.gesto != 'teto', pula: m.pula !== false, giro: 0, sensor: false };
+      this.fase = 'pre';
+      this.d = { t: 'prep' };
+      this.desenha();
+      const sensor = await SENSOR.liga();
+      this.testa.sensor = sensor;
+      if (sensor) {
+        for (let em = 0; em < 6 && SALA.ligada; ) {
+          await pausa(100);
+          em = Math.abs(SENSOR.ultimo.face) < 0.4 ? em + 1 : 0;
+        }
+        this.testa.giro = testa_giro();
+      }
+      SALA.envia({ k: 'testa', fase: 'pronto', sensor, giro: this.testa.giro });
+    } else if (m.fase == 'cont') {
+      this.d = { t: 'cont', n: m.n };
+      this.desenha();
+    }
+  },
+  palavraTesta() {
+    const T = this.testa;
+    if (!T?.sensor || SENSOR.aoMudar) return;
+    let pronto = true;
+    SENSOR.aoMudar = ({ face }) => {
+      if (Math.abs(face) < 0.4) pronto = true;
+      if (!pronto || Math.abs(face) < 0.68) return;
+      pronto = false;
+      const acertou = (face < 0) == T.frente;
+      if (!acertou && !T.pula) return;
+      SALA.envia({ k: 'acao', a: acertou ? 'T+' : 'T-' });
+      vibra(acertou ? 120 : 40);
+    };
+  },
+  // ---- desenho da tela ----
+  topo(titulo) {
+    return `<div class="vvtopo"><i class="ponto ${SALA.ligada ? 'on' : ''}"></i><b>${esc(titulo)}</b><span class="livre"></span>${this.s != null ? `<b class="seg-num">${this.s}</b>` : ''}<button class="mini" data-v="sair">Sair</button></div>`;
+  },
+  desenha() {
+    if (!this.fim) return;
+    const d = this.d;
+    if (SALA.estado == 'caiu' || SALA.estado == 'fora') {
+      return VIVO.mostra(
+        `<div class="mg c"><h2>Conexão perdida</h2><p class="txt">O celular do jogo saiu da sala ou o Wi-Fi caiu. Para voltar, leiam o QR de novo.</p><button class="bt sol" data-v="religar">Entrar de novo</button><button class="bt clar" data-v="sair">Sair</button></div>`,
+      );
+    }
+    let corpo = '',
+      titulo = 'Celular do líder';
+    if (!d || this.fase == 'espera') {
+      corpo = `<div class="vvcentro"><div class="vvicone">${I.sinal}</div><h2>Ligado ao jogo</h2><p class="txt">Aguardando a vez do líder. Quando começar, o segredo aparece aqui.</p></div>`;
+    } else if (d.t == 'prep') {
+      const T = this.testa;
+      titulo = 'Na testa';
+      corpo = `<div class="vvcentro"><h2>Celular na testa</h2><p class="txt">Deitado, com a tela virada para o time.${T?.sensor ? `<br><b>Acertou:</b> incline para ${T.frente ? 'frente' : 'trás'}.${T.pula ? `<br><b>Pular:</b> incline para ${T.frente ? 'trás' : 'frente'}.` : ''}` : '<br>Sem sensor de inclinação: o time toca nos botões do celular do jogo.'}</p></div>`;
+    } else if (d.t == 'cont') {
+      titulo = 'Na testa';
+      corpo = `<div class="vvcentro"><div class="conta321">${d.n}</div></div>`;
+    } else if (d.t == 's') {
+      titulo = 'Na testa';
+      const ps = d.p.split(' '),
+        maior = Math.max(...ps.map((p) => p.length), 4),
+        giro = this.testa?.giro || 0;
+      corpo = `<div class="testa"><div class="gira${giro ? ' deitado' : ''}" style="--g:${giro}deg"><div class="pal" style="--n:${maior};--l:${ps.length}">${esc(d.p)}</div></div></div>`;
+    } else if (d.t == 'm' || d.t == 'd') {
+      const modo = MODOS[d.cartas[0].modo];
+      titulo = modo.nome;
+      if (d.cartas.length == 1 || this.fase == 'pre') {
+        const carta = d.cartas.length == 1 ? d.cartas[0] : d.cartas;
+        corpo = `${segredoHTML(carta)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div>`;
+      } else {
+        corpo = `<p class="txt">Toque em ✓ a cada palavra que o time acertar.</p><ul class="cartinha">${d.cartas
+          .map((c, k) => {
+            const feita = this.e.feitas.has(k),
+              cat = CATEGORIAS[c.cat];
+            return `<li class="${feita ? 'feita' : ''}" style="--c:${cat.cor}"><span class="n">${k + 1}</span><span class="t">${esc(c.p)}</span>${feita ? I.certo : `<button type="button" class="bt ok" data-a="c${k}" aria-label="Acertaram ${esc(c.p)}">${I.certo}</button>`}</li>`;
+          })
+          .join('')}</ul>`;
+      }
+    } else if (d.t == 'a') {
+      titulo = 'Agente secreto';
+      const grade = () =>
+        `<div class="grade">${d.palavras.map((p, i) => `<button class="${d.chave[i] == 'A' ? 'alvo' : d.chave[i] == 'B' ? 'bomba' : ''}${this.e.abertas.has(i) ? ' aberta' : ''}" disabled>${d.chave[i] == 'B' ? I.bomba : ''}<span${p.length > 8 ? ' class="longa"' : ''}>${esc(p)}</span></button>`).join('')}</div>`;
+      corpo =
+        this.fase == 'pre'
+          ? `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder."><div class="cat" style="--c:#cc5f00;--t:#fff">${I.agente}<span>Mapa do quadro</span></div><div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`
+          : `<p class="txt">Diga uma palavra e quantas ela liga. Verde é do time; a bomba é preta.</p>${grade()}`;
+      this.conteudo = grade;
+    } else if (d.t == 't') {
+      titulo = 'Língua presa';
+      corpo = `<div class="carta nova"><div class="pal">${esc(d.p)}</div><div class="proib" aria-label="Palavras proibidas">${d.x.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div><p class="txt">Dê as dicas sem usar a palavra nem as proibidas.</p>`;
+    } else if (d.t == 'r') {
+      titulo = 'Vice-versa';
+      corpo = `<div class="carta nova"><p>Não é, não tem, não serve para…</p><div class="pal">${esc(d.p)}</div>${d.n ? `<div class="negas">${Array.from({ length: d.n }, (_, i) => `<button data-a="n${i}" aria-pressed="${i < this.e.ditas}" aria-label="Negação ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}</div><p class="txt">${!d.n ? 'Diga só o que não é.' : this.e.ditas < d.n ? 'Toque a cada negação que disser.' : 'Acabaram as negações. Agora é com o time!'}</p>`;
+    }
+    VIVO.mostra(`<div class="mg">${this.topo(titulo)}${corpo}</div>`);
+    const seg = vivoEl.querySelector('[data-segura]');
+    if (seg && d) segura(vivoEl, d.t == 'a' ? () => this.conteudo() : d.cartas.length == 1 ? d.cartas[0] : d.cartas);
+  },
+};
+// de que lado o celular está deitado, para a palavra aparecer de pé para o time (igual ao Na testa)
+function testa_giro() {
+  const { lado, pe } = SENSOR.ultimo;
+  if (innerWidth > innerHeight || Math.abs(pe) > Math.abs(lado)) return 0;
+  return lado > 0 ? -90 : 90;
+}
 
 </script>
 <script>
@@ -7177,7 +8717,7 @@ const MENU = {
         n = SALVOS.todos().filter(Boolean).length,
         op = (v, ic, t) => `<button class="op" data-v="${v}"><i>${I[ic]}</i>${t}</button>`;
       const v = await pergunta(
-        `${u ? `<button class="bt" data-v="continuar">Continuar<small>Rodada ${u.s.G.rodada} de ${u.s.G.total}</small></button><button class="bt sol" data-v="novo">Novo jogo</button>` : '<button class="bt" data-v="novo">Novo jogo</button>'}<div class="ops">${op('minigames', 'jogar', 'Minigames')}${op('salvos', 'salvo', `Salvos (${n})`)}${op('opcoes', 'opcoes', 'Opções')}${op('ajuda', 'ajuda', 'Como jogar')}</div>`,
+        `${u ? `<button class="bt" data-v="continuar">Continuar<small>Rodada ${u.s.G.rodada} de ${u.s.G.total}</small></button><button class="bt sol" data-v="novo">Novo jogo</button>` : '<button class="bt" data-v="novo">Novo jogo</button>'}<div class="ops">${op('minigames', 'jogar', 'Minigames')}${op('salvos', 'salvo', `Salvos (${n})`)}${op('aovivo', 'sinal', SALA.ligada ? 'Ao vivo: ligado' : 'Ao vivo')}${op('opcoes', 'opcoes', 'Opções')}${op('ajuda', 'ajuda', 'Como jogar')}</div>`,
       );
       if (v == 'continuar') {
         this.logo(false);
@@ -7326,6 +8866,10 @@ const MENU = {
       if (k == 'inclinar') await SENSOR.pede();
       OPCOES.troca(k.slice(3), x);
     }
+  },
+  // liga o celular do jogo ao celular do líder pela rede Wi-Fi (veja vivo.js)
+  async aovivo() {
+    await VIVO.hub();
   },
   async ajuda() {
     await pergunta(
@@ -7495,6 +9039,7 @@ $('#mapa .zoom').onclick = (e) => {
 for (const b of document.querySelectorAll('#mapa [data-z]')) b.innerHTML = I[b.dataset.z];
 // botão voltar do Android (o APK chama window.__back): fecha a página aberta, pausa o jogo ou sai do app
 window.__back = () => {
+  if (!$('#vivo').hidden) return VIVO.voltar(), true;
   const sair = painel.classList.contains('on') && painel.querySelector('[data-v="sair"]');
   if (pausado) modal.querySelector('[data-v="nao"],[data-v="segue"]')?.click();
   else if (sair) sair.click();

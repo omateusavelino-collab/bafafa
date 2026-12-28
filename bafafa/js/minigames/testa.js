@@ -9,6 +9,7 @@ MINIGAMES.registra({
   regras: [
     'O líder não olha a tela. O time vê a palavra.',
     'O líder pergunta e o time só responde sim, não ou talvez.',
+    'Ao vivo, o celular do líder é o que vai na testa e mede a inclinação; este fica com o time.',
   ],
   passe: 'O líder pega o celular e fica de frente para o time.',
   desafios: ['O time só responde com gestos', 'O time só responde cantando'],
@@ -44,13 +45,16 @@ MINIGAMES.registra({
       padrao: 'chao',
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.testa,
+  vivo: true,
   vale: (c, opc) => opc.tema == 'tudo' || c.tema == opc.tema,
   texto: (c) => c.p,
 
   // antes do relógio: liga o sensor, espera o celular ficar em pé na testa e conta 3, 2, 1
-  async prepara(t, opc) {
+  async prepara(t, opc, j) {
+    if (j?.modo == 'vivo') return this.preparaAoVivo(opc);
     const inclina = await SENSOR.liga(),
       frente = opc.gesto != 'teto',
       pula = opc.pular !== false;
@@ -75,6 +79,22 @@ MINIGAMES.registra({
     }
     return { inclina, giro: inclina ? this.giro() : 0 };
   },
+  // ao vivo o sensor é o do celular do líder, que vai na testa; este celular fica com o time, com a palavra e a contagem
+  async preparaAoVivo(opc) {
+    LIDER.testa({ fase: 'prep', gesto: opc.gesto, pula: opc.pular !== false });
+    mostra(
+      this.cor,
+      `<div class="mg c"><h2>Celular do líder na testa</h2><p class="txt">O líder põe o celular dele na testa, deitado e com a tela virada para o time. Quando ele ficar pronto, a contagem começa.</p><div class="aviso">Aguardando o celular do líder…</div></div>`,
+    );
+    const r = await LIDER.aguarda((m) => m.k == 'testa' && m.fase == 'pronto', 40000);
+    for (const n of [3, 2, 1]) {
+      mostra(this.cor, `<div class="mg c"><div class="conta321">${n}</div><p class="txt">${r?.sensor ? 'O líder inclina o celular dele para acertar ou pular.' : 'Alguém do time toca nos botões deste celular.'}</p></div>`);
+      LIDER.testa({ fase: 'cont', n });
+      som.tique();
+      await pausa(800);
+    }
+    return { inclina: false, giro: 0, remoto: true };
+  },
   // de que lado o celular está deitado, para a palavra aparecer de pé para o time
   giro() {
     const { lado, pe } = SENSOR.ultimo;
@@ -85,6 +105,7 @@ MINIGAMES.registra({
     const { inclina, giro } = j.extra,
       ps = carta.p.split(' '),
       maior = Math.max(...ps.map((p) => p.length), 4);
+    if (j.modo == 'vivo') LIDER.carta(`1~s~${encodeURIComponent(carta.p)}`);
     area.innerHTML = `<div class="testa"><div class="gira${giro ? ' deitado' : ''}" style="--g:${giro}deg"><div class="pal" style="--n:${maior};--l:${ps.length}">${esc(carta.p)}</div></div></div>${inclina ? '' : `<div class="linha">${botaoPular(j.opc)}<button class="bt ok" data-a="ok">Acertou</button></div>`}`;
     if (!inclina || SENSOR.aoMudar) return;
     let pronto = true;

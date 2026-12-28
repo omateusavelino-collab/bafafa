@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.2.0
+- **Modo ao vivo** do *Celular do líder*: dois celulares na mesma rede Wi-Fi se ligam direto (WebRTC, sem servidor) e o segredo chega ao celular do líder sem QR a cada palavra. Pareamento por dois QR Codes lidos pela câmera, no menu **Ao vivo** (*Criar sala* no celular do jogo, *Entrar numa sala* no do líder).
+- O ao vivo funciona em todos os minigames: Sem um pio e Rabisco (na cartinha, o líder toca em cada palavra acertada), Agente secreto (o líder vê o mapa e as palavras já abertas), Língua presa (carta no celular do líder, buzina no do rival), Vice-versa (negações em sincronia) e Na testa (o sensor de inclinação é o do celular do líder).
+- O ajuste *Líder no próprio celular* virou **Celular do líder**: Não, QR ou Ao vivo. Língua presa, Vice-versa e Na testa só têm Não e Ao vivo.
+- O celular do líder recebe o relógio, e o jogo avisa se a conexão cair. Se cair no meio da vez, a palavra pode ser vista no celular do jogo; antes da vez seguinte o jogo oferece religar ou jogar sem.
+- Leitor de QR próprio (`js/leitor.js`) com correção de erros, que aguenta rotação, perspectiva e desfoque; os códigos de pareamento cabem num QR de versão 5.
+- **APK novo:** o casco agora é código-fonte (`android/java`) e libera a câmera para o jogo. O jogo abre por um endereço https interno, o que faz os dados salvos no app antigo não passarem para o novo. O APK pede as permissões de câmera e de internet (esta é exigida pelo Android até para a rede local); o casco bloqueia pedidos a qualquer endereço de fora.
+- `tools/build_apk_sdk.py` e `.github/workflows/apk.yml` montam o APK no GitHub Actions. `tools/build_apk.py` e `android/base` ficam só como histórico.
+- O endereço do cartão do modo QR não é mais sugerido dentro do APK, porque o endereço interno não tem a pasta `c/`.
+
+## 3.1.1
+- O modo cruzado do Sem um pio agora respeita o ajuste **Cartinha**: com 1 palavra, o líder lê uma palavra por QR e, a cada acerto ou troca, aparece um QR novo para a palavra seguinte. Antes o modo cruzado forçava 5 palavras.
+- **Rabisco** entrou no modo cruzado: o líder lê a palavra no próprio celular e desenha na tela do jogo, no papel ou na tela. Um botão **QR do líder** mostra o QR de novo durante a vez.
+- No modo cruzado com 1 palavra, a conferência do fim da vez volta ao texto normal, porque cada acerto já foi marcado na hora.
+
 ## 3.1.0
 - Sem um pio ganhou o ajuste **Cartinha** (1, 3 ou 5 palavras). Com mais de uma, o líder vê todas antes do relógio, segura para ler e pode trocar a cartinha inteira. Durante a vez, cada palavra tem um botão de espiar e outro de acerto, e a vez termina quando todas são acertadas. As que sobraram aparecem na conferência.
 - **Modo cruzado (QR)** no Sem um pio e no Agente secreto: o líder lê um QR com a câmera do próprio celular e vê o segredo na nova página `c/`. O jogo só desenha o QR; o QR fica escondido até tocar e some em 12 segundos. No Sem um pio a vez vira sempre uma cartinha (5 palavras, se nada for escolhido) e a conferência pede para marcar quais foram acertadas. No Agente secreto o time joga no celular do jogo, sem passá-lo, e cada quadro novo pede uma nova leitura.

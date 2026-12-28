@@ -5,7 +5,7 @@ MINIGAMES.registra({
   cor: '#7a4be0',
   icone: 'boca',
   resumo: 'Faça o time falar a palavra sem usar as proibidas.',
-  regras: ['O líder dá as dicas.', 'Um rival olha a tela e aperta a buzina se ouvir palavra proibida.'],
+  regras: ['O líder dá as dicas.', 'Um rival olha a tela e aperta a buzina se ouvir palavra proibida.', 'Ao vivo, o líder lê a carta no próprio celular e o rival fica com este.'],
   passe: 'Passem o celular para o líder, que vai dar as dicas.',
   desafios: ['Dê as dicas sussurrando', 'Dê as dicas cantando'],
   opcoes: [
@@ -20,10 +20,15 @@ MINIGAMES.registra({
       padrao: 5,
     },
     PULAR,
+    OPC_VIVO,
   ],
   cartas: PALAVRAS.tabu,
   texto: (c) => c.p,
-  monta(area, carta, { opc }) {
+  vivo: true,
+  monta(area, carta, j) {
+    const opc = j.opc;
+    // ao vivo o líder vê a palavra e as proibidas no celular dele; aqui o rival confere e aperta a buzina
+    if (j.modo == 'vivo') LIDER.carta(`1~t~${[carta.p, ...carta.x.slice(0, opc.proibidas)].map(encodeURIComponent).join('~')}`);
     area.innerHTML = `<div class="carta nova"><div class="pal">${esc(carta.p)}</div><div class="proib" aria-label="Palavras proibidas">${carta.x
       .slice(0, opc.proibidas)
       .map((x) => `<span>${esc(x)}</span>`)
