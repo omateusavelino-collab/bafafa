@@ -18,6 +18,9 @@
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
+//  cartao(carta, opc)      modo cruzado (js/cruzado.js): devolve o link que vira o QR do líder. Sem ele, o minigame não tem modo cruzado
+//  j.entrada(carta, ok)    registra uma palavra na conferência do fim da vez; j.termina() encerra a vez na hora
+//  j.aoFim = () => ...     roda quando o tempo acaba ou a vez termina (para registrar o que sobrou)
 const MINIGAMES = {
   lista: [],
   registra(m) {
@@ -66,23 +69,34 @@ const MINIGAMES = {
       praga = mal ? `<div class="aviso">Desafio! ${mal}.</div>` : '';
     t.extra = 0;
     t.mal = false;
+    // modo cruzado: o líder lê o segredo no próprio celular; sem endereço do cartão, joga do jeito normal
+    const cruz = !!m.cartao && CRUZADO.ativo(opc),
+      semUrl = !!m.cartao && opc.cruzado && !cruz,
+      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '';
     mostra(
       t.cor,
-      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${m.passe} A cada rodada, um líder diferente.</p>${praga}<button class="bt clar" data-v="1">${m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
+      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${cruz ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : m.passe} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${cruz ? 'Gerar o QR do líder' : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
     );
     await clica();
     const j = { opc, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
     let atual = null;
-    if (m.secreta) {
-      // sem pressa: o líder olha a carta antes de o relógio começar
+    if (m.secreta || cruz) {
+      // sem pressa: o líder olha a carta (ou lê o QR) antes de o relógio começar
       for (;;) {
         atual = this.tira(m, opc, usadas);
-        const modo = MODOS[atual.modo];
-        mostra(
-          t.cor,
-          `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${j.trocas > 0 ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : ''}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
-        );
-        segura(tela, atual);
+        const modo = MODOS[[].concat(atual)[0].modo],
+          troca = j.trocas > 0 && opc.pular !== false ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : '';
+        if (cruz)
+          mostra(
+            t.cor,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.</p>${CRUZADO.caixa(m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
+          );
+        else
+          mostra(
+            t.cor,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
+          );
+        cruz ? CRUZADO.liga(tela) : segura(tela, atual);
         if ((await clica()) == 'vai') break;
         j.trocas--;
       }
@@ -91,7 +105,7 @@ const MINIGAMES = {
     }
     j.extra = await m.prepara?.(t, opc);
     const log = await this.relogio(m, t, j, usadas, atual, seg, praga);
-    return this.confere(m, t, log);
+    return this.confere(m, t, log, cruz);
   },
   // sorteia sem repetir até acabarem. No baralho comum as usadas são guardadas pela palavra; nos outros, pela posição.
   tira(m, opc, u) {
@@ -210,6 +224,7 @@ const MINIGAMES = {
         }
         if (resta > 0) return;
         tenta(() => {
+          j.aoFim?.();
           registra(0);
           para();
           som.fim();
@@ -246,6 +261,23 @@ const MINIGAMES = {
           pinta();
         },
         nova: prox,
+        // palavra de uma cartinha: entra na conferência do fim da vez, acertada ou não
+        entrada: (c, acertou = true) => {
+          const valor = m.pontos(c);
+          log.push({ t: m.texto(c), cat: c.cat, valor, n: acertou ? valor : 0 });
+          pinta();
+        },
+        // todas acertadas: a vez acaba na hora
+        termina: () => {
+          if (fim) return;
+          tenta(() => {
+            j.aoFim?.();
+            para();
+            som.fanfarra();
+            vibra(200);
+            ok(log);
+          });
+        },
         acertou: acao(() => {
           som.certo();
           registra(1);
@@ -279,7 +311,7 @@ const MINIGAMES = {
   soma: (log) => log.reduce((s, x) => Math.max(0, s + x.n), 0),
   conta: (m, n) => `${n} ${m.unidade[n == 1 ? 0 : 1]}`,
   // fim da vez: mostra as palavras e os desenhos; tocar em uma corrige o que foi marcado errado
-  async confere(m, t, log) {
+  async confere(m, t, log, cruz = false) {
     const linhas = log.filter((x) => x.t);
     let y = 0,
       espera = 600;
@@ -287,7 +319,7 @@ const MINIGAMES = {
       const pt = this.soma(log);
       mostra(
         t.cor,
-        `<div class="mg${linhas.length ? '' : ' c'}"><div class="fimvez">${foto(t, linhas.length ? '' : 'g')}<div><h2>Tempo!</h2><p>${this.conta(m, pt)}</p></div></div>${linhas.length ? `<p class="txt">Acertaram no último segundo ou marcaram errado? Toque na palavra para corrigir.</p><div class="revisao">${linhas.map((x, i) => `<button data-v="r${i}" class="${x.n > 0 ? 'bom' : x.n < 0 ? 'mau' : ''}" aria-pressed="${!!x.n}">${x.pic ? `<img src="${x.pic}" alt="Desenho">` : ''}<span>${esc(x.t)}<small>${x.valor < 0 ? 'Buzina' : x.cat ? CATEGORIAS[x.cat].nome : x.n ? 'Acertou' : 'Não valeu'}</small></span><b>${x.n > 0 ? '+' + x.n : x.n < 0 ? '−1' : '0'}</b></button>`).join('')}</div>` : ''}<button class="bt clar" data-v="ok">Continuar</button></div>`,
+        `<div class="mg${linhas.length ? '' : ' c'}"><div class="fimvez">${foto(t, linhas.length ? '' : 'g')}<div><h2>Tempo!</h2><p>${this.conta(m, pt)}</p></div></div>${linhas.length ? `<p class="txt">${cruz ? 'Só o líder viu as palavras. Toque nas que o time acertou de verdade.' : 'Acertaram no último segundo ou marcaram errado? Toque na palavra para corrigir.'}</p><div class="revisao">${linhas.map((x, i) => `<button data-v="r${i}" class="${x.n > 0 ? 'bom' : x.n < 0 ? 'mau' : ''}" aria-pressed="${!!x.n}">${x.pic ? `<img src="${x.pic}" alt="Desenho">` : ''}<span>${esc(x.t)}<small>${x.valor < 0 ? 'Buzina' : x.cat ? CATEGORIAS[x.cat].nome : x.n ? 'Acertou' : 'Não valeu'}</small></span><b>${x.n > 0 ? '+' + x.n : x.n < 0 ? '−1' : '0'}</b></button>`).join('')}</div>` : ''}<button class="bt clar" data-v="ok">Continuar</button></div>`,
       );
       const lista = tela.querySelector('.revisao');
       if (lista) lista.scrollTop = y;

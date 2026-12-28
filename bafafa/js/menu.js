@@ -164,7 +164,7 @@ const MENU = {
     for (;;) {
       const [k, x] = (
         await pergunta(
-          `${cabeca('Opções')}${OPCOES.html()}${SENSOR.estado == 'pedir' ? '<button class="bt clar" data-v="inclinar">Permitir inclinação</button>' : ''}<p class="nota">Se as animações travarem, use os gráficos no Leve.</p>`,
+          `${cabeca('Opções')}${OPCOES.html()}${CRUZADO.campoHTML()}${SENSOR.estado == 'pedir' ? '<button class="bt clar" data-v="inclinar">Permitir inclinação</button>' : ''}<p class="nota">Se as animações travarem, use os gráficos no Leve.</p>`,
           'opcoes',
         )
       ).split(':');

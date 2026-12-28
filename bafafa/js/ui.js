@@ -25,6 +25,8 @@ const I = {
   som: sv('<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),
   mudo: sv('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>'),
   olho: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  cartas: sv('<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M7 3h11a2 2 0 0 1 2 2v12"/>'),
+  qr: sv('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/>'),
   volta: sv('<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/>'),
   lixo: sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>'),
   mar: sv('<path d="M2 9c3-3 5-3 7 0s5 3 7 0 4-2 6-1M2 16c3-3 5-3 7 0s5 3 7 0 4-2 6-1"/>'),

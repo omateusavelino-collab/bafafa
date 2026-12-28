@@ -10,6 +10,7 @@ MINIGAMES.registra({
     'Só o líder vê quais são as palavras do time, em verde.',
     'Ele diz uma palavra e quantas ela liga. Por exemplo: “mar, 2”.',
     'O time toca nas palavras. Errou, volta para o líder. Na bomba, perde 1 ponto e o quadro.',
+    'No modo cruzado, o líder lê o mapa no próprio celular, por um QR, e o time joga neste aqui.',
   ],
   passe: 'Passem o celular para o líder, sem ninguém espiar.',
   desafios: ['Dicas de até 5 letras', 'O time não pode conversar entre si'],
@@ -35,19 +36,24 @@ MINIGAMES.registra({
       padrao: 12,
     },
     PULAR,
+    OPC_CRUZADO,
   ],
   cartas: PALAVRAS.agente,
   quantas: (opc) => opc.grade,
   texto: () => '',
-  monta(area, palavras, j) {
+  // sorteia o mapa antes de a tela ser montada, para o QR do líder já sair com ele: A do time, B bomba, N nada
+  arruma(palavras) {
     const ordem = palavras.map((_, i) => i).sort(() => Math.random() - 0.5),
-      nAlvos = ALVOS[palavras.length],
-      itens = palavras.map((p, i) => ({
-        p,
-        aberta: false,
-        tipo: ordem[i] < nAlvos ? 'alvo' : ordem[i] == nAlvos ? 'bomba' : 'nada',
-      }));
-    let toques = 0;
+      alvos = ALVOS[palavras.length];
+    palavras.chave = ordem.map((o) => (o < alvos ? 'A' : o == alvos ? 'B' : 'N')).join('');
+    return palavras;
+  },
+  cartao: (palavras) => CRUZADO.agente(palavras.chave, palavras),
+  monta(area, palavras, j) {
+    const cruz = CRUZADO.ativo(j.opc),
+      itens = palavras.map((p, i) => ({ p, aberta: false, tipo: { A: 'alvo', B: 'bomba', N: 'nada' }[palavras.chave[i]] }));
+    let toques = 0,
+      aviso = '';
     const faltam = () => itens.filter((x) => x.tipo == 'alvo' && !x.aberta).length;
     const grade = (lider) =>
       `<div class="grade">${itens
@@ -65,8 +71,18 @@ MINIGAMES.registra({
     const devolve = (msg) => {
       area.innerHTML = `<div class="carta nova"><h2>${msg}</h2><p>Devolvam o celular ao líder. ${faltam() == 1 ? 'Falta 1 palavra' : `Faltam ${faltam()} palavras`}.</p></div><button class="bt sol" data-a="lider">Sou o líder</button>`;
     };
+    // modo cruzado: o mapa está no celular do líder; aqui fica só o quadro do time, sem passar o celular
+    const mesa = () => {
+      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${I.qr}QR do líder</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
+    };
+    const qr = () => {
+      area.innerHTML = `<div class="aviso">${j.vista ? 'QR do líder' : 'Quadro novo! Líder, leia o QR de novo.'}</div>${CRUZADO.caixa(CRUZADO.agente(palavras.chave, palavras))}<button class="bt sol" data-a="pronto">O líder já leu</button>`;
+      CRUZADO.liga(area);
+    };
     // recebe os toques que o motor não conhece
     j.outra = (a) => {
+      if (cruz && a == 'pronto') return (som.toque(), (j.vista = true), (aviso = ''), mesa());
+      if (cruz && a == 'qr') return (som.toque(), qr());
       if (a == 'lider') return (som.toque(), lider());
       if (a == 'parar') return (som.toque(), devolve('Boa!'));
       if (a[0] == 'n') return (som.toque(), (toques = +a.slice(1)), time());
@@ -82,13 +98,16 @@ MINIGAMES.registra({
       if (x.tipo == 'nada') {
         som.errado();
         vibra(120);
+        if (cruz) return ((aviso = `“${esc(x.p)}” não era. Líder, dê outra dica.`), mesa());
         return devolve(`“${esc(x.p)}” não era`);
       }
       som.certo();
       j.ponto(1);
       if (!faltam()) return (som.fanfarra(), j.nova());
+      if (cruz) return ((aviso = ''), mesa());
       --toques ? time() : devolve('Boa!');
     };
-    lider();
+    if (cruz) j.vista ? mesa() : qr();
+    else lider();
   },
 });

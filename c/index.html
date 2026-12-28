@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- c/index.html — cartão do líder do Bafafá: mostra o segredo que veio no QR. Tudo fica no aparelho. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bafafá · Cartão do líder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17324a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #17324a; --tit: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--ink); color: #fff; font: 700 16px/1.35 "Nunito", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; gap: 14px; padding: 16px; min-height: 100dvh; max-width: 520px; margin: 0 auto; }
+  h1 { margin: 0; font: 400 26px/1.1 var(--tit); }
+  .sub { margin: 2px 0 0; opacity: 0.8; font-weight: 700; }
+  .aviso { background: rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 10px 14px; }
+  .segredo { position: relative; flex: 1; min-height: 340px; display: flex; flex-direction: column; background: #fff; color: var(--ink); border-radius: 28px; overflow: hidden; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  .faixa { padding: 14px 20px; background: var(--ink); color: #fff; font: 400 20px/1.1 var(--tit); }
+  .palco { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+  .dentro { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .capa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #00a58e; color: #fff; border-top: 3px solid rgba(255, 255, 255, 0.35); font: 400 24px/1.1 var(--tit); transition: transform 0.26s ease; text-align: center; padding: 20px; }
+  .capa svg { width: 72px; height: 72px; }
+  .capa small { font: 700 15px/1.3 "Nunito", system-ui, sans-serif; opacity: 0.9; }
+  .aberto .capa { transform: translateY(-103%); }
+  ul.cinco { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  ul.cinco li { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 16px; background: var(--c); color: var(--t); font: 400 clamp(20px, 6vw, 28px)/1.1 var(--tit); overflow-wrap: anywhere; }
+  ul.cinco li b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, 0.2); display: grid; place-items: center; font: 400 16px/1 var(--tit); }
+  .grade { flex: 1; display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); }
+  .grade div { display: grid; place-items: center; text-align: center; padding: 4px; border-radius: 12px; font: 400 clamp(14px, 4.4vw, 20px)/1.05 var(--tit); overflow-wrap: anywhere; background: #e6edf3; color: var(--ink); }
+  .grade .alvo { background: #12a874; color: #fff; }
+  .grade .bomba { background: #1b1420; color: #fff; }
+  .leg { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; }
+  .leg i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+  .vale { display: grid; gap: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 10px 14px; font-size: 15px; }
+  button { font: 400 20px/1 var(--tit); border: 0; border-radius: 18px; min-height: 52px; padding: 0 18px; background: rgba(255, 255, 255, 0.16); color: #fff; }
+  button:active { transform: translateY(2px); }
+  .rodape { font-size: 13px; opacity: 0.75; text-align: center; }
+  .vazio { margin: auto 0; text-align: center; display: grid; gap: 12px; }
+  .vazio h1 { font-size: 32px; }
+</style>
+</head>
+<body>
+<main id="app" style="display:contents"></main>
+<script>
+// Formato do que vem depois do #:  1~tipo~dados...   (as palavras vêm com encodeURIComponent)
+//   m ou d : 1~m~Ppraia~Ofutebol     cada palavra começa pela letra da categoria (mímica ou desenho)
+//   a      : 1~a~AAAAABNN~w1~w2...   chave: A = do time, B = bomba, N = nada (uma letra por palavra)
+const CATS = {
+  P: ['Pessoa, lugar ou animal', '#2f6fe4', '#fff'],
+  O: ['Objeto', '#f29a12', '#17324a'],
+  A: ['Ação', '#eb4b34', '#fff'],
+  D: ['Difícil', '#0f7a55', '#fff'],
+  L: ['Lazer', '#8b55db', '#fff'],
+  E: ['Expressões e ditados', '#c2368f', '#fff'],
+};
+const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const app = document.getElementById('app');
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const dec = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+
+function le() {
+  const p = location.hash.slice(1).split('~');
+  if (p[0] != '1' || p.length < 3) return null;
+  const tipo = p[1];
+  if (tipo == 'm' || tipo == 'd') {
+    const cartas = p.slice(2).map((x) => ({ cat: CATS[x[0]] ? x[0] : 'P', p: dec(x.slice(1)) })).filter((c) => c.p);
+    return cartas.length ? { tipo, cartas } : null;
+  }
+  if (tipo == 'a') {
+    const chave = p[2], palavras = p.slice(3).map(dec);
+    return chave && palavras.length == chave.length ? { tipo, chave, palavras } : null;
+  }
+  return null;
+}
+
+// segurar para ver, soltar para esconder
+function segura(el) {
+  const abre = (e) => { e.preventDefault(); el.classList.add('aberto'); navigator.vibrate?.(15); };
+  const fecha = () => el.classList.remove('aberto');
+  el.onpointerdown = (e) => { el.setPointerCapture?.(e.pointerId); abre(e); };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = el.onblur = fecha;
+  el.onkeydown = (e) => (e.key == ' ' || e.key == 'Enter') && abre(e);
+  el.onkeyup = (e) => (e.key == ' ' || e.key == 'Enter') && fecha();
+  el.oncontextmenu = (e) => e.preventDefault();
+  document.addEventListener('visibilitychange', fecha);
+}
+
+function cartao(d) {
+  let titulo, sub, faixa, miolo, regras = '';
+  if (d.tipo == 'a') {
+    const alvos = [...d.chave].filter((c) => c == 'A').length;
+    titulo = 'Agente secreto';
+    sub = `Você é o líder. ${alvos} palavras são do time.`;
+    faixa = 'Mapa do quadro';
+    miolo = `<div class="grade">${d.palavras.map((w, i) => `<div class="${d.chave[i] == 'A' ? 'alvo' : d.chave[i] == 'B' ? 'bomba' : ''}">${esc(w)}</div>`).join('')}</div>`;
+    regras = '<div class="leg"><span><i style="background:#12a874"></i>do time</span><span><i style="background:#1b1420"></i>bomba</span><span><i style="background:#e6edf3"></i>nada</span></div><div class="vale"><span>Diga uma palavra e quantas ela liga, por exemplo “mar, 2”. O time toca nas palavras no outro celular.</span></div>';
+  } else {
+    const n = d.cartas.length, mimica = d.tipo == 'm';
+    titulo = mimica ? 'Sem um pio' : 'Rabisco';
+    sub = n == 1 ? 'Você é o líder. Esta é a sua palavra.' : `Você é o líder. Estas são as ${n} palavras da cartinha.`;
+    faixa = n == 1 ? 'Sua palavra' : `Cartinha de ${n} palavras`;
+    miolo = `<ul class="cinco">${d.cartas.map((c, i) => `<li style="--c:${CATS[c.cat][1]};--t:${CATS[c.cat][2]}"><b>${i + 1}</b><span>${esc(c.p)}</span></li>`).join('')}</ul>`;
+    regras = mimica
+      ? '<div class="vale"><span>Não pode: falar, fazer sons, soletrar ou apontar objetos ao redor.</span><span>Pode: gestos, expressões e mostrar nos dedos o número de palavras e sílabas.</span></div>'
+      : '<div class="vale"><span>Não pode: falar, fazer gestos ou escrever letras e números.</span><span>Pode: desenhar partes, sílabas e coisas com som parecido.</span></div>';
+  }
+  app.innerHTML = `<div><h1>${titulo}</h1><p class="sub">${sub}</p></div>
+  <div class="aviso">Só você olha. Segure a carta para ver e solte para esconder. Quem marca os acertos é o celular do jogo.</div>
+  <div class="segredo" role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder."><div class="faixa">${faixa}</div><div class="palco"><div class="dentro" aria-live="polite">${miolo}</div><div class="capa">${OLHO}<span>Segure para ver</span><small>Solte para esconder</small></div></div></div>
+  ${regras}
+  <button type="button" id="limpa">Apagar este cartão</button>
+  <p class="rodape">O segredo fica só neste endereço e nunca é enviado a nenhum servidor.</p>`;
+  segura(app.querySelector('.segredo'));
+  document.getElementById('limpa').onclick = () => { history.replaceState(null, '', location.pathname); vazio('Cartão apagado.'); };
+}
+function vazio(msg) {
+  app.innerHTML = `<div class="vazio"><h1>Bafafá</h1><p>${msg}</p><p class="sub">Para receber um cartão, aponte a câmera do celular para o QR que aparece no jogo.</p></div>`;
+}
+function mostra() {
+  const d = le();
+  d ? cartao(d) : vazio(location.hash.length > 1 ? 'Este cartão não abriu. Peça outro QR no jogo.' : 'Nenhum cartão por aqui.');
+}
+addEventListener('hashchange', mostra);
+mostra();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

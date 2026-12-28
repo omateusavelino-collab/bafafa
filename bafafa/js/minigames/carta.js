@@ -54,6 +54,17 @@ const OPC_BARALHO = [
     padrao: 3,
   },
 ];
+// cartinha: o líder vê várias palavras antes de começar e marca cada acerto (como a Cartinha 5 do Imagem & Ação+)
+const OPC_CARTINHA = {
+  id: 'cartinha',
+  nome: 'Cartinha',
+  valores: [
+    [1, '1 palavra'],
+    [3, '3 palavras'],
+    [5, '5 palavras'],
+  ],
+  padrao: 1,
+};
 const OPC_ONDE = {
   id: 'onde',
   nome: 'Desenhar',
@@ -67,22 +78,26 @@ const OPC_ONDE = {
 const doBaralho = ({ modo, opcoes = [], ...m }) => ({
   baralho: true,
   secreta: true,
-  texto: (c) => c.p,
+  texto: (c) => (Array.isArray(c) ? '' : c.p),
   vale(c, opc) {
     const dificil = DIFICEIS.includes(c.cat);
     if (opc.baralho == 'infantil') return !!(c.d & 2);
     if (opc.baralho == 'adulto' && !(c.d & 1)) return false;
     return opc.nivel == 'todas' || dificil == (opc.nivel == 'dificeis');
   },
-  arruma: (c) => ({ ...c, modo }),
+  // uma carta ou uma cartinha (lista de cartas)
+  arruma: (c) => (Array.isArray(c) ? c.map((x) => ({ ...x, modo })) : { ...c, modo }),
   // a primeira carta já foi vista antes do relógio; as seguintes passam pela carta secreta
   monta(area, carta, j) {
-    if (j.vista) return joga(area, carta, j);
-    area.innerHTML = `<div class="aviso">${I[MODOS[carta.modo].icone]} ${MODOS[carta.modo].nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${MODOS[carta.modo].vai}</button></div>`;
+    const varias = Array.isArray(carta),
+      md = MODOS[[].concat(carta)[0].modo],
+      vai = varias ? jogaVarias : joga;
+    if (j.vista) return vai(area, carta, j);
+    area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
     segura(area, carta);
     area.querySelector('[data-vai]').onclick = () => {
       som.toque();
-      joga(area, carta, j);
+      vai(area, carta, j);
       j.numeros();
     };
   },
@@ -91,8 +106,11 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
 });
 
 // ---------- trocas ----------
-const rotuloTroca = (j) => (j.trocas > LIVRE / 2 ? 'Trocar' : `Trocar (${j.trocas})`);
-const botaoTroca = (j) => (j.trocas > 0 ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
+const rotuloTroca = (j) => {
+  const nome = j.opc.cartinha > 1 || j.opc.cruzado ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
+  return j.trocas > LIVRE / 2 ? nome : `${nome} (${j.trocas})`;
+};
+const botaoTroca = (j) => (j.trocas > 0 && !CRUZADO.ativo(j.opc) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
 
 // ---------- carta secreta: segurar para ver, soltar para esconder ----------
 const faixaDaCategoria = (cat) => {
@@ -101,7 +119,12 @@ const faixaDaCategoria = (cat) => {
 };
 const tamanho = (p) => (p.length > 28 ? ' menor' : p.length > 14 ? ' media' : '');
 const palavraHTML = (p) => `<div class="pal${tamanho(p)}">${esc(p)}</div>`;
+// uma cartinha: cada palavra na cor da sua categoria
+const cartinhaHTML = (cartas) =>
+  `<ul class="cinco">${cartas.map((c, i) => `<li style="--c:${CATEGORIAS[c.cat].cor};--t:${CATEGORIAS[c.cat].texto}"><b>${i + 1}</b>${I[CATEGORIAS[c.cat].icone]}<span>${esc(c.p)}</span></li>`).join('')}</ul>`;
 function segredoHTML(carta) {
+  if (Array.isArray(carta))
+    return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:#17324a;--t:#fff"><div class="cat" style="--c:#17324a;--t:#fff">${I.cartas}<span>Cartinha de ${carta.length} palavras</span></div><div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
   const c = CATEGORIAS[carta.cat];
   return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
 }
@@ -113,7 +136,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = palavraHTML(carta.p);
+      dentro.innerHTML = Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -159,6 +182,49 @@ function joga(area, carta, j) {
     som.toque();
     espia(area, carta);
   };
+}
+// jogando com uma cartinha: o líder já viu as palavras; o time chuta e cada acerto é marcado.
+// Com todas acertadas a vez termina. No modo cruzado as palavras estão só no celular do líder: aqui só se conta
+// os acertos, e a conferência do fim da vez pede para marcar quais foram.
+function jogaVarias(area, cartas, j) {
+  const cruz = CRUZADO.ativo(j.opc),
+    md = MODOS[cartas[0].modo],
+    n = cartas.length,
+    feitas = new Set();
+  const marca = (k) => {
+    if (k == null || feitas.has(k)) return;
+    feitas.add(k);
+    som.certo();
+    j.entrada(cartas[k], true);
+    if (feitas.size == n) return j.termina();
+    lista();
+  };
+  const lista = () => {
+    const el = area.querySelector('[data-lista]');
+    if (cruz) {
+      el.innerHTML = `<p class="conta5" aria-live="polite">${feitas.size} de ${n}</p><div class="pontinhos">${cartas.map((_, k) => `<i class="${k < feitas.size ? 'on' : ''}"></i>`).join('')}</div>`;
+      return;
+    }
+    el.innerHTML = `<ul class="cartinha">${cartas
+      .map((c, k) =>
+        feitas.has(k)
+          ? `<li class="feita"><span class="n">${k + 1}</span><span class="t">${esc(c.p)}</span>${I.certo}</li>`
+          : `<li><span class="n">${k + 1}</span><span class="t">Palavra ${k + 1}</span><button type="button" class="bt clar" data-ver="${k}" aria-label="Ver a palavra ${k + 1}">${I.olho}</button><button type="button" class="bt ok" data-a="c${k}" aria-label="Acertaram a palavra ${k + 1}">${I.certo}</button></li>`,
+      )
+      .join('')}</ul>`;
+    el.querySelectorAll('[data-ver]').forEach((b) => {
+      b.onclick = () => {
+        som.toque();
+        espia(area, cartas[+b.dataset.ver]);
+      };
+    });
+  };
+  area.innerHTML = `<div class="dica"><b>${cruz ? 'Líder: faça a mímica das palavras do seu celular' : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
+  lista();
+  // acerto por palavra (botões c0, c1...) ou, no modo cruzado, só a contagem (a primeira que falta)
+  j.outra = (a) => (a == 'mais' ? marca(cartas.findIndex((_, k) => !feitas.has(k))) : a[0] == 'c' ? marca(+a.slice(1)) : null);
+  // no fim, o que sobrou entra na conferência como não acertado
+  j.aoFim = () => cartas.forEach((c, k) => !feitas.has(k) && j.entrada(c, false));
 }
 function lousa(area, j) {
   const cores = ['#17324a', '#ff4f6d', '#ff9a2b', '#12a874', '#1f7bff', '#8a5735'],
