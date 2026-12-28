@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0
+- Sem um pio ganhou o ajuste **Cartinha** (1, 3 ou 5 palavras). Com mais de uma, o líder vê todas antes do relógio, segura para ler e pode trocar a cartinha inteira. Durante a vez, cada palavra tem um botão de espiar e outro de acerto, e a vez termina quando todas são acertadas. As que sobraram aparecem na conferência.
+- **Modo cruzado (QR)** no Sem um pio e no Agente secreto: o líder lê um QR com a câmera do próprio celular e vê o segredo na nova página `c/`. O jogo só desenha o QR; o QR fica escondido até tocar e some em 12 segundos. No Sem um pio a vez vira sempre uma cartinha (5 palavras, se nada for escolhido) e a conferência pede para marcar quais foram acertadas. No Agente secreto o time joga no celular do jogo, sem passá-lo, e cada quadro novo pede uma nova leitura.
+- Gerador de QR próprio (`js/qr.js`), sem rede e sem biblioteca.
+- Página `c/` estática, sem coleta de dados, que abre offline depois da primeira visita. Opções ganhou o campo *Endereço do cartão*, usado no APK.
+- Novos ícones de cartas e de QR.
+
 ## 3.0.0
 - O Bafafá passa a ser o jogo principal, e o desenho e a mímica do Imagem & Ação+ passam a ser minigames dele: Rabisco e Sem um pio, um de cada.
 - Rabisco e Sem um pio seguem o jogo antigo: carta secreta de segurar para ver, lembrete do que pode e não pode, trocas contadas e contagem 3, 2, 1. O Rabisco ganhou borracha e espessura do traço, e dá para desenhar no papel.

@@ -18,6 +18,10 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 | Vice-versa | O líder só pode dizer 3 coisas que a palavra não é |
 | Agente secreto | Uma dica liga várias palavras secretas |
 
+**Cartinha (Sem um pio):** o ajuste *Cartinha* faz o líder ver 3 ou 5 palavras antes de começar, de categorias variadas. O time acerta na ordem que quiser, o líder marca cada acerto e a vez termina na hora se todas saírem.
+
+**Modo cruzado (QR):** no Sem um pio e no Agente secreto, o ajuste *Líder no próprio celular* troca a carta secreta por um QR. O líder lê com a câmera do próprio celular, abre a página `c/` e vê o segredo lá; o celular do jogo fica só com o relógio, o placar e o time. O segredo vai depois do `#` do link e nunca é enviado a servidor. O jogo continua offline e não usa câmera.
+
 Eles saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco e Sem um pio reúnem o desenho e a mímica do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
 
 ## Estrutura
@@ -27,12 +31,19 @@ bafafa/          O jogo. É aqui que se edita.
   js/minigames/  Um arquivo por minigame; base.js é o motor e carta.js tem as peças de desenho e mímica
   js/baralho.js  Palavras por categoria
   js/palavras.js Palavras dos outros minigames
+c/               Página do cartão do modo cruzado (estática, vai direto para o GitHub Pages)
 android/base/    Manifesto, classes.dex e resources.arsc do casco Android (WebView)
 android/icons/   Ícones do app (gerados por tools/mkicons.py)
 tools/           Scripts de build, assinatura e ícones
 version.json     Nome, código, pacote e rótulo do app
 index.html       Jogo em arquivo único (gerado; usado pelo GitHub Pages e pelo APK)
 ```
+
+## Modo cruzado: publicar a página do cartão
+
+1. Ative o GitHub Pages da raiz do repositório. A pasta `c/` passa a ficar em `https://SEU-USUARIO.github.io/NOME-DO-REPO/c/`.
+2. No jogo pela web, o endereço é descoberto sozinho. No APK, informe-o em **Opções > Endereço do cartão**.
+3. Nos minigames, ligue *Líder no próprio celular*. O convidado só precisa de internet na primeira vez que abre a página; depois ela abre offline.
 
 ## Rodar localmente
 

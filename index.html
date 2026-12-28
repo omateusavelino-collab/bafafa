@@ -1419,6 +1419,199 @@ div.item:active {
   text-decoration: line-through;
 }
 
+/* cartinha: várias palavras numa carta só */
+.dentro .cinco {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cinco li {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--c);
+  color: var(--t);
+  font: 400 clamp(18px, 5.6vw, 26px) / 1.1 var(--tit);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.cinco li b {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+  display: grid;
+  place-items: center;
+  font: 400 14px/1 var(--tit);
+}
+.cinco li span {
+  flex: 1;
+}
+.cartinha {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.cartinha li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.cartinha .n {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font: 400 17px/1 var(--tit);
+}
+.cartinha .t {
+  flex: 1;
+  font: 400 20px/1.1 var(--tit);
+  overflow-wrap: anywhere;
+}
+.cartinha .bt {
+  flex: none;
+  width: 56px;
+  min-height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.cartinha .feita {
+  background: rgba(18, 168, 116, 0.55);
+}
+.cartinha .feita .t {
+  text-decoration: line-through;
+}
+.pontinhos {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.pontinhos i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+.pontinhos i.on {
+  background: #fff;
+}
+.conta5 {
+  text-align: center;
+  font: 400 clamp(40px, 14vw, 64px) / 1 var(--tit);
+}
+
+/* modo cruzado: QR do líder */
+.qrcx {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  background: #fff;
+  color: #fff;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  display: flex;
+}
+.qrimg {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  display: flex;
+}
+.qrimg svg {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+.qrcapa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: #fff;
+  font: 400 24px/1.1 var(--tit);
+  text-align: center;
+}
+.qrcapa svg.i {
+  width: 64px;
+  height: 64px;
+}
+.qrcapa small {
+  font: 700 15px/1.3 system-ui, sans-serif;
+  opacity: 0.85;
+}
+.qrcx.aberto .qrcapa {
+  display: none;
+}
+.qrbarra {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: var(--coral);
+  transform-origin: left;
+}
+.qrcx.aberto .qrbarra {
+  display: block;
+}
+@keyframes qrbarra {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.seg.cartao {
+  flex-direction: column;
+  align-items: stretch;
+}
+.seg.cartao input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--soft);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 15px system-ui, sans-serif;
+}
+
 </style>
 </head>
 <body>
@@ -4388,6 +4581,8 @@ const I = {
   som: sv('<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),
   mudo: sv('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>'),
   olho: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  cartas: sv('<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M7 3h11a2 2 0 0 1 2 2v12"/>'),
+  qr: sv('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/>'),
   volta: sv('<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/>'),
   lixo: sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>'),
   mar: sv('<path d="M2 9c3-3 5-3 7 0s5 3 7 0 4-2 6-1M2 16c3-3 5-3 7 0s5 3 7 0 4-2 6-1"/>'),
@@ -4954,6 +5149,358 @@ const AJUSTES = {
 
 </script>
 <script>
+// js/qr.js — gerador de QR Code local (modo bytes, correção L ou M, versões 1 a 20). Sem rede e sem biblioteca.
+// QR.svg(texto, {nivel: 'L' | 'M', borda: 4}) devolve o <svg> pronto; QR.matriz(texto) devolve as linhas de booleanos.
+const QR = (() => {
+  // [código de correção por bloco, blocos], por versão (1 a 20)
+  const ECC = {
+    L: { f: 1, cw: [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28], bl: [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8] },
+    M: { f: 0, cw: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26], bl: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16] },
+  };
+  const MAX = 20;
+  const bit = (x, i) => ((x >>> i) & 1) != 0;
+
+  const brutos = (v) => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) {
+      const n = Math.floor(v / 7) + 2;
+      r -= (25 * n - 10) * n - 55;
+      if (v >= 7) r -= 36;
+    }
+    return r;
+  };
+  const dados = (v, e) => Math.floor(brutos(v) / 8) - e.cw[v - 1] * e.bl[v - 1];
+
+  // Reed-Solomon em GF(256)
+  const mul = (x, y) => {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11d);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z;
+  };
+  const divisor = (g) => {
+    const r = new Array(g).fill(0);
+    r[g - 1] = 1;
+    let raiz = 1;
+    for (let i = 0; i < g; i++) {
+      for (let j = 0; j < g; j++) {
+        r[j] = mul(r[j], raiz);
+        if (j + 1 < g) r[j] ^= r[j + 1];
+      }
+      raiz = mul(raiz, 2);
+    }
+    return r;
+  };
+  const resto = (d, div) => {
+    const r = div.map(() => 0);
+    for (const b of d) {
+      const f = b ^ r.shift();
+      r.push(0);
+      div.forEach((c, i) => (r[i] ^= mul(c, f)));
+    }
+    return r;
+  };
+
+  const utf8 = (s) => {
+    if (typeof TextEncoder != 'undefined') return [...new TextEncoder().encode(s)];
+    return [...unescape(encodeURIComponent(s))].map((c) => c.charCodeAt(0));
+  };
+
+  // fluxo de bits: modo bytes, tamanho, dados, terminador e preenchimento
+  const codifica = (bytes, v, e) => {
+    const bits = [];
+    const poe = (x, n) => {
+      for (let i = n - 1; i >= 0; i--) bits.push((x >>> i) & 1);
+    };
+    poe(4, 4);
+    poe(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach((b) => poe(b, 8));
+    const cap = dados(v, e) * 8;
+    poe(0, Math.min(4, cap - bits.length));
+    poe(0, (8 - (bits.length % 8)) % 8);
+    for (let p = 0xec; bits.length < cap; p ^= 0xec ^ 0x11) poe(p, 8);
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    return cw;
+  };
+
+  // divide em blocos, calcula a correção e intercala
+  const intercala = (cw, v, e) => {
+    const n = e.bl[v - 1],
+      g = e.cw[v - 1],
+      total = Math.floor(brutos(v) / 8),
+      curtos = n - (total % n),
+      lenCurto = Math.floor(total / n),
+      div = divisor(g),
+      blocos = [];
+    for (let i = 0, k = 0; i < n; i++) {
+      const d = cw.slice(k, k + lenCurto - g + (i < curtos ? 0 : 1));
+      k += d.length;
+      // os blocos curtos levam um byte de enchimento no lugar do dado que lhes falta; ele é pulado ao intercalar
+      blocos.push(d.concat(i < curtos ? [0] : [], resto(d, div)));
+    }
+    const r = [];
+    for (let i = 0; i < blocos[0].length; i++)
+      blocos.forEach((b, j) => {
+        if (i != lenCurto - g || j >= curtos) r.push(b[i]);
+      });
+    return r;
+  };
+
+  const alinhamentos = (v) => {
+    if (v == 1) return [];
+    const n = Math.floor(v / 7) + 2,
+      tam = v * 4 + 17,
+      passo = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2,
+      r = [6];
+    for (let p = tam - 7; r.length < n; p -= passo) r.splice(1, 0, p);
+    return r;
+  };
+
+  const MASCARAS = [
+    (x, y) => (x + y) % 2 == 0,
+    (x, y) => y % 2 == 0,
+    (x, y) => x % 3 == 0,
+    (x, y) => (x + y) % 3 == 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 == 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) == 0,
+    (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 == 0,
+    (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 == 0,
+  ];
+
+  const penalidade = (m) => {
+    const n = m.length;
+    let p = 0;
+    const linha = (get) => {
+      for (let a = 0; a < n; a++) {
+        let cor = get(a, 0),
+          corrida = 1,
+          s = '';
+        for (let b = 0; b < n; b++) {
+          const c = get(a, b);
+          s += c ? '1' : '0';
+          if (b && c == cor) {
+            corrida++;
+            if (corrida == 5) p += 3;
+            else if (corrida > 5) p++;
+          } else if (b) {
+            cor = c;
+            corrida = 1;
+          }
+        }
+        for (const ref of ['10111010000', '00001011101']) for (let i = s.indexOf(ref); i >= 0; i = s.indexOf(ref, i + 1)) p += 40;
+      }
+    };
+    linha((a, b) => m[a][b]);
+    linha((a, b) => m[b][a]);
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) if (m[y][x] == m[y][x + 1] && m[y][x] == m[y + 1][x] && m[y][x] == m[y + 1][x + 1]) p += 3;
+    let escuros = 0;
+    m.forEach((l) => l.forEach((c) => c && escuros++));
+    p += (Math.ceil(Math.abs(escuros * 20 - n * n * 10) / (n * n)) - 1) * 10;
+    return p;
+  };
+
+  // mascara = número de 0 a 7 força a máscara (para testes); sem ele, vale a de menor penalidade
+  function matriz(texto, nivel = 'L', mascara) {
+    const e = ECC[nivel] || ECC.L,
+      bytes = utf8(texto);
+    let v = 1;
+    while (v <= MAX && bytes.length * 8 + 4 + (v < 10 ? 8 : 16) > dados(v, e) * 8) v++;
+    if (v > MAX) throw new Error('Texto grande demais para o QR');
+    const tam = v * 4 + 17,
+      m = Array.from({ length: tam }, () => new Array(tam).fill(false)),
+      fn = Array.from({ length: tam }, () => new Array(tam).fill(false)),
+      poe = (x, y, c) => {
+        if (x >= 0 && y >= 0 && x < tam && y < tam) {
+          m[y][x] = c;
+          fn[y][x] = true;
+        }
+      };
+    for (let i = 0; i < tam; i++) {
+      poe(6, i, i % 2 == 0);
+      poe(i, 6, i % 2 == 0);
+    }
+    for (const [cx, cy] of [[3, 3], [tam - 4, 3], [3, tam - 4]])
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) poe(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 2 && Math.max(Math.abs(dx), Math.abs(dy)) != 4);
+    const al = alinhamentos(v);
+    al.forEach((cy, i) =>
+      al.forEach((cx, j) => {
+        if ((i == 0 && j == 0) || (i == 0 && j == al.length - 1) || (i == al.length - 1 && j == 0)) return;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) poe(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 1);
+      }),
+    );
+    const formato = (mk) => {
+      const d = (e.f << 3) | mk;
+      let r = d;
+      for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) poe(8, i, bit(b, i));
+      poe(8, 7, bit(b, 6));
+      poe(8, 8, bit(b, 7));
+      poe(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) poe(14 - i, 8, bit(b, i));
+      for (let i = 0; i < 8; i++) poe(tam - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) poe(8, tam - 15 + i, bit(b, i));
+      poe(8, tam - 8, true);
+    };
+    formato(0);
+    if (v >= 7) {
+      let r = v;
+      for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) {
+        const a = tam - 11 + (i % 3),
+          k = Math.floor(i / 3);
+        poe(a, k, bit(b, i));
+        poe(k, a, bit(b, i));
+      }
+    }
+    const tudo = intercala(codifica(bytes, v, e), v, e);
+    for (let i = 0, dir = tam - 1; dir >= 1; dir -= 2) {
+      if (dir == 6) dir = 5;
+      for (let vert = 0; vert < tam; vert++)
+        for (let j = 0; j < 2; j++) {
+          const x = dir - j,
+            y = ((dir + 1) & 2) == 0 ? tam - 1 - vert : vert;
+          if (!fn[y][x] && i < tudo.length * 8) {
+            m[y][x] = bit(tudo[i >>> 3], 7 - (i & 7));
+            i++;
+          }
+        }
+    }
+    const aplica = (k) => {
+      for (let y = 0; y < tam; y++) for (let x = 0; x < tam; x++) if (!fn[y][x] && MASCARAS[k](x, y)) m[y][x] = !m[y][x];
+    };
+    let melhor = mascara,
+      menor = Infinity;
+    if (melhor == null)
+      for (let k = 0; k < 8; k++) {
+        aplica(k);
+        formato(k);
+        const p = penalidade(m);
+        if (p < menor) {
+          menor = p;
+          melhor = k;
+        }
+        aplica(k);
+      }
+    aplica(melhor);
+    formato(melhor);
+    m.versao = v;
+    return m;
+  }
+
+  function svg(texto, { nivel = 'L', borda = 4 } = {}) {
+    const m = matriz(texto, nivel),
+      n = m.length,
+      t = n + borda * 2;
+    let d = '';
+    m.forEach((l, y) => {
+      for (let x = 0; x < n; x++) {
+        if (!l[x]) continue;
+        let w = 1;
+        while (x + w < n && l[x + w]) w++;
+        d += `M${x + borda},${y + borda}h${w}v1h-${w}z`;
+        x += w;
+      }
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { matriz, svg };
+})();
+
+</script>
+<script>
+// js/cruzado.js — modo cruzado: o líder vê o segredo no próprio celular, lendo um QR com a câmera nativa do aparelho.
+// O jogo não usa câmera nem rede: ele só desenha o QR. O link abre a página estática c/index.html, e o segredo vai depois
+// do # (o navegador não envia essa parte a nenhum servidor).
+const OPC_CRUZADO = { id: 'cruzado', nome: 'Líder no próprio celular', valores: NAO_SIM, padrao: false };
+const CRUZADO = {
+  chave: 'bafafaCartaoUrl',
+  seg: 12, // segundos que o QR fica à mostra
+  // na web (https) a pasta c/ fica ao lado do jogo; no APK é preciso informar o endereço nas Opções
+  padrao() {
+    if (!/^https?:$/.test(location.protocol)) return '';
+    const dir = location.pathname.replace(/[^/]*$/, '').replace(/\/bafafa\/$/, '/');
+    return location.origin + dir + 'c/';
+  },
+  url() {
+    const u = String(guarda.le(this.chave, '') || '').trim();
+    return (u || this.padrao()).split('#')[0];
+  },
+  guardaUrl(v) {
+    v = String(v || '').trim();
+    v ? guarda.poe(this.chave, v) : guarda.tira(this.chave);
+  },
+  ativo(opc) {
+    return !!opc.cruzado && !!this.url();
+  },
+  campoHTML() {
+    const aqui = this.padrao();
+    return `<div class="seg cartao"><span>Endereço do cartão (modo cruzado)</span><input id="cartao-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${aqui || 'https://usuario.github.io/repositorio/c/'}" value="${esc(String(guarda.le(this.chave, '') || ''))}"></div><p class="nota">${aqui ? 'Deixe em branco para usar a pasta c/ deste jogo.' : 'Informe o endereço da pasta c/ publicada (por exemplo, no GitHub Pages).'}</p>`;
+  },
+
+  // ---- o que vai no QR ----
+  link(tipo, partes) {
+    return `${this.url()}#1~${tipo}~${partes.join('~')}`;
+  },
+  // palavras do baralho: cada uma começa pela letra da categoria
+  cartinha(modo, cartas) {
+    return this.link(
+      modo[0],
+      cartas.map((c) => c.cat + encodeURIComponent(c.p)),
+    );
+  },
+  // chave: uma letra por palavra (A do time, B bomba, N nada)
+  agente(chave, palavras) {
+    return this.link('a', [chave, ...palavras.map(encodeURIComponent)]);
+  },
+
+  // ---- o QR na tela: escondido até tocar, some sozinho ----
+  caixa(link) {
+    let svg;
+    try {
+      svg = QR.svg(link);
+    } catch {
+      return '<div class="aviso">Esta rodada é grande demais para o QR. Jogue sem o modo cruzado.</div>';
+    }
+    return `<div class="qrcx" data-qr><div class="qrimg" aria-hidden="true">${svg}</div><button type="button" class="qrcapa">${I.olho}<span>Toque para mostrar o QR</span><small>Fica ${this.seg} segundos na tela. Só o líder olha.</small></button><i class="qrbarra"></i></div>`;
+  },
+  liga(raiz) {
+    const cx = raiz.querySelector('[data-qr]');
+    if (!cx) return;
+    let t = 0;
+    const esconde = () => {
+      clearTimeout(t);
+      cx.classList.remove('aberto');
+    };
+    cx.querySelector('.qrcapa').onclick = () => {
+      som.toque();
+      cx.classList.add('aberto');
+      const b = cx.querySelector('.qrbarra');
+      b.style.animation = 'none';
+      void b.offsetWidth;
+      b.style.animation = `qrbarra ${this.seg}s linear forwards`;
+      clearTimeout(t);
+      t = setTimeout(esconde, this.seg * 1000);
+    };
+    cx.querySelector('.qrimg').onclick = esconde;
+    // se a tela é trocada, o QR não fica para trás
+    const olho = new MutationObserver(() => {
+      if (cx.isConnected) return;
+      esconde();
+      olho.disconnect();
+    });
+    olho.observe(raiz, { childList: true });
+  },
+};
+// o campo de endereço grava ao digitar
+document.addEventListener('input', (e) => e.target?.id == 'cartao-url' && CRUZADO.guardaUrl(e.target.value));
+
+</script>
+<script>
 // js/minigames/base.js — registro e motor comum dos minigames (vez de cada time, relógio, acertos).
 //
 // Para criar um minigame: um arquivo novo nesta pasta chamando MINIGAMES.registra({...}) e uma linha em index.html.
@@ -4974,6 +5521,9 @@ const AJUSTES = {
 //  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
 //  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
+//  cartao(carta, opc)      modo cruzado (js/cruzado.js): devolve o link que vira o QR do líder. Sem ele, o minigame não tem modo cruzado
+//  j.entrada(carta, ok)    registra uma palavra na conferência do fim da vez; j.termina() encerra a vez na hora
+//  j.aoFim = () => ...     roda quando o tempo acaba ou a vez termina (para registrar o que sobrou)
 const MINIGAMES = {
   lista: [],
   registra(m) {
@@ -5022,23 +5572,34 @@ const MINIGAMES = {
       praga = mal ? `<div class="aviso">Desafio! ${mal}.</div>` : '';
     t.extra = 0;
     t.mal = false;
+    // modo cruzado: o líder lê o segredo no próprio celular; sem endereço do cartão, joga do jeito normal
+    const cruz = !!m.cartao && CRUZADO.ativo(opc),
+      semUrl = !!m.cartao && opc.cruzado && !cruz,
+      aviso = semUrl ? '<div class="aviso">Modo cruzado sem endereço do cartão. Informe-o em Opções. Jogando do jeito normal.</div>' : '';
     mostra(
       t.cor,
-      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${m.passe} A cada rodada, um líder diferente.</p>${praga}<button class="bt clar" data-v="1">${m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
+      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${cruz ? 'O líder vai ler o segredo no próprio celular, com a câmera. Deixe-o à mão.' : m.passe} A cada rodada, um líder diferente.</p>${praga}${aviso}<button class="bt clar" data-v="1">${cruz ? 'Gerar o QR do líder' : m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
     );
     await clica();
     const j = { opc, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
     let atual = null;
-    if (m.secreta) {
-      // sem pressa: o líder olha a carta antes de o relógio começar
+    if (m.secreta || cruz) {
+      // sem pressa: o líder olha a carta (ou lê o QR) antes de o relógio começar
       for (;;) {
         atual = this.tira(m, opc, usadas);
-        const modo = MODOS[atual.modo];
-        mostra(
-          t.cor,
-          `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${j.trocas > 0 ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : ''}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
-        );
-        segura(tela, atual);
+        const modo = MODOS[[].concat(atual)[0].modo],
+          troca = j.trocas > 0 && opc.pular !== false ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : '';
+        if (cruz)
+          mostra(
+            t.cor,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}<p class="txt">Líder: abra a câmera do seu celular e aponte para o QR. Os outros não olham.</p>${CRUZADO.caixa(m.cartao(atual, opc))}<div class="linha">${troca}<button class="bt sol" data-v="vai">Começar: ${seg} s</button></div></div>`,
+          );
+        else
+          mostra(
+            t.cor,
+            `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${troca}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
+          );
+        cruz ? CRUZADO.liga(tela) : segura(tela, atual);
         if ((await clica()) == 'vai') break;
         j.trocas--;
       }
@@ -5047,7 +5608,7 @@ const MINIGAMES = {
     }
     j.extra = await m.prepara?.(t, opc);
     const log = await this.relogio(m, t, j, usadas, atual, seg, praga);
-    return this.confere(m, t, log);
+    return this.confere(m, t, log, cruz);
   },
   // sorteia sem repetir até acabarem. No baralho comum as usadas são guardadas pela palavra; nos outros, pela posição.
   tira(m, opc, u) {
@@ -5166,6 +5727,7 @@ const MINIGAMES = {
         }
         if (resta > 0) return;
         tenta(() => {
+          j.aoFim?.();
           registra(0);
           para();
           som.fim();
@@ -5202,6 +5764,23 @@ const MINIGAMES = {
           pinta();
         },
         nova: prox,
+        // palavra de uma cartinha: entra na conferência do fim da vez, acertada ou não
+        entrada: (c, acertou = true) => {
+          const valor = m.pontos(c);
+          log.push({ t: m.texto(c), cat: c.cat, valor, n: acertou ? valor : 0 });
+          pinta();
+        },
+        // todas acertadas: a vez acaba na hora
+        termina: () => {
+          if (fim) return;
+          tenta(() => {
+            j.aoFim?.();
+            para();
+            som.fanfarra();
+            vibra(200);
+            ok(log);
+          });
+        },
         acertou: acao(() => {
           som.certo();
           registra(1);
@@ -5235,7 +5814,7 @@ const MINIGAMES = {
   soma: (log) => log.reduce((s, x) => Math.max(0, s + x.n), 0),
   conta: (m, n) => `${n} ${m.unidade[n == 1 ? 0 : 1]}`,
   // fim da vez: mostra as palavras e os desenhos; tocar em uma corrige o que foi marcado errado
-  async confere(m, t, log) {
+  async confere(m, t, log, cruz = false) {
     const linhas = log.filter((x) => x.t);
     let y = 0,
       espera = 600;
@@ -5243,7 +5822,7 @@ const MINIGAMES = {
       const pt = this.soma(log);
       mostra(
         t.cor,
-        `<div class="mg${linhas.length ? '' : ' c'}"><div class="fimvez">${foto(t, linhas.length ? '' : 'g')}<div><h2>Tempo!</h2><p>${this.conta(m, pt)}</p></div></div>${linhas.length ? `<p class="txt">Acertaram no último segundo ou marcaram errado? Toque na palavra para corrigir.</p><div class="revisao">${linhas.map((x, i) => `<button data-v="r${i}" class="${x.n > 0 ? 'bom' : x.n < 0 ? 'mau' : ''}" aria-pressed="${!!x.n}">${x.pic ? `<img src="${x.pic}" alt="Desenho">` : ''}<span>${esc(x.t)}<small>${x.valor < 0 ? 'Buzina' : x.cat ? CATEGORIAS[x.cat].nome : x.n ? 'Acertou' : 'Não valeu'}</small></span><b>${x.n > 0 ? '+' + x.n : x.n < 0 ? '−1' : '0'}</b></button>`).join('')}</div>` : ''}<button class="bt clar" data-v="ok">Continuar</button></div>`,
+        `<div class="mg${linhas.length ? '' : ' c'}"><div class="fimvez">${foto(t, linhas.length ? '' : 'g')}<div><h2>Tempo!</h2><p>${this.conta(m, pt)}</p></div></div>${linhas.length ? `<p class="txt">${cruz ? 'Só o líder viu as palavras. Toque nas que o time acertou de verdade.' : 'Acertaram no último segundo ou marcaram errado? Toque na palavra para corrigir.'}</p><div class="revisao">${linhas.map((x, i) => `<button data-v="r${i}" class="${x.n > 0 ? 'bom' : x.n < 0 ? 'mau' : ''}" aria-pressed="${!!x.n}">${x.pic ? `<img src="${x.pic}" alt="Desenho">` : ''}<span>${esc(x.t)}<small>${x.valor < 0 ? 'Buzina' : x.cat ? CATEGORIAS[x.cat].nome : x.n ? 'Acertou' : 'Não valeu'}</small></span><b>${x.n > 0 ? '+' + x.n : x.n < 0 ? '−1' : '0'}</b></button>`).join('')}</div>` : ''}<button class="bt clar" data-v="ok">Continuar</button></div>`,
       );
       const lista = tela.querySelector('.revisao');
       if (lista) lista.scrollTop = y;
@@ -5327,6 +5906,17 @@ const OPC_BARALHO = [
     padrao: 3,
   },
 ];
+// cartinha: o líder vê várias palavras antes de começar e marca cada acerto (como a Cartinha 5 do Imagem & Ação+)
+const OPC_CARTINHA = {
+  id: 'cartinha',
+  nome: 'Cartinha',
+  valores: [
+    [1, '1 palavra'],
+    [3, '3 palavras'],
+    [5, '5 palavras'],
+  ],
+  padrao: 1,
+};
 const OPC_ONDE = {
   id: 'onde',
   nome: 'Desenhar',
@@ -5340,22 +5930,26 @@ const OPC_ONDE = {
 const doBaralho = ({ modo, opcoes = [], ...m }) => ({
   baralho: true,
   secreta: true,
-  texto: (c) => c.p,
+  texto: (c) => (Array.isArray(c) ? '' : c.p),
   vale(c, opc) {
     const dificil = DIFICEIS.includes(c.cat);
     if (opc.baralho == 'infantil') return !!(c.d & 2);
     if (opc.baralho == 'adulto' && !(c.d & 1)) return false;
     return opc.nivel == 'todas' || dificil == (opc.nivel == 'dificeis');
   },
-  arruma: (c) => ({ ...c, modo }),
+  // uma carta ou uma cartinha (lista de cartas)
+  arruma: (c) => (Array.isArray(c) ? c.map((x) => ({ ...x, modo })) : { ...c, modo }),
   // a primeira carta já foi vista antes do relógio; as seguintes passam pela carta secreta
   monta(area, carta, j) {
-    if (j.vista) return joga(area, carta, j);
-    area.innerHTML = `<div class="aviso">${I[MODOS[carta.modo].icone]} ${MODOS[carta.modo].nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${MODOS[carta.modo].vai}</button></div>`;
+    const varias = Array.isArray(carta),
+      md = MODOS[[].concat(carta)[0].modo],
+      vai = varias ? jogaVarias : joga;
+    if (j.vista) return vai(area, carta, j);
+    area.innerHTML = `<div class="aviso">${I[md.icone]} ${md.nome}: só o líder olha</div>${segredoHTML(carta)}<div class="linha">${botaoTroca(j)}<button class="bt sol" data-vai>${md.vai}</button></div>`;
     segura(area, carta);
     area.querySelector('[data-vai]').onclick = () => {
       som.toque();
-      joga(area, carta, j);
+      vai(area, carta, j);
       j.numeros();
     };
   },
@@ -5364,8 +5958,11 @@ const doBaralho = ({ modo, opcoes = [], ...m }) => ({
 });
 
 // ---------- trocas ----------
-const rotuloTroca = (j) => (j.trocas > LIVRE / 2 ? 'Trocar' : `Trocar (${j.trocas})`);
-const botaoTroca = (j) => (j.trocas > 0 ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
+const rotuloTroca = (j) => {
+  const nome = j.opc.cartinha > 1 || j.opc.cruzado ? 'Trocar cartinha' : j.opc.grade ? 'Trocar quadro' : 'Trocar';
+  return j.trocas > LIVRE / 2 ? nome : `${nome} (${j.trocas})`;
+};
+const botaoTroca = (j) => (j.trocas > 0 && !CRUZADO.ativo(j.opc) ? `<button class="bt clar" data-a="pula">${rotuloTroca(j)}</button>` : '');
 
 // ---------- carta secreta: segurar para ver, soltar para esconder ----------
 const faixaDaCategoria = (cat) => {
@@ -5374,7 +5971,12 @@ const faixaDaCategoria = (cat) => {
 };
 const tamanho = (p) => (p.length > 28 ? ' menor' : p.length > 14 ? ' media' : '');
 const palavraHTML = (p) => `<div class="pal${tamanho(p)}">${esc(p)}</div>`;
+// uma cartinha: cada palavra na cor da sua categoria
+const cartinhaHTML = (cartas) =>
+  `<ul class="cinco">${cartas.map((c, i) => `<li style="--c:${CATEGORIAS[c.cat].cor};--t:${CATEGORIAS[c.cat].texto}"><b>${i + 1}</b>${I[CATEGORIAS[c.cat].icone]}<span>${esc(c.p)}</span></li>`).join('')}</ul>`;
 function segredoHTML(carta) {
+  if (Array.isArray(carta))
+    return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:#17324a;--t:#fff"><div class="cat" style="--c:#17324a;--t:#fff">${I.cartas}<span>Cartinha de ${carta.length} palavras</span></div><div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
   const c = CATEGORIAS[carta.cat];
   return `<div class="segredo" data-segura role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder." style="--c:${c.cor};--t:${c.texto}">${faixaDaCategoria(carta.cat)}<div class="palco"><div class="dentro" aria-live="polite"></div><div class="capa">${I.olho}<span>Segure para ver</span></div></div></div>`;
 }
@@ -5386,7 +5988,7 @@ function segura(raiz, carta) {
       e.preventDefault();
       if (el.classList.contains('aberto')) return;
       clearTimeout(some);
-      dentro.innerHTML = palavraHTML(carta.p);
+      dentro.innerHTML = Array.isArray(carta) ? cartinhaHTML(carta) : palavraHTML(carta.p);
       el.classList.add('aberto');
       vibra(15);
     },
@@ -5432,6 +6034,49 @@ function joga(area, carta, j) {
     som.toque();
     espia(area, carta);
   };
+}
+// jogando com uma cartinha: o líder já viu as palavras; o time chuta e cada acerto é marcado.
+// Com todas acertadas a vez termina. No modo cruzado as palavras estão só no celular do líder: aqui só se conta
+// os acertos, e a conferência do fim da vez pede para marcar quais foram.
+function jogaVarias(area, cartas, j) {
+  const cruz = CRUZADO.ativo(j.opc),
+    md = MODOS[cartas[0].modo],
+    n = cartas.length,
+    feitas = new Set();
+  const marca = (k) => {
+    if (k == null || feitas.has(k)) return;
+    feitas.add(k);
+    som.certo();
+    j.entrada(cartas[k], true);
+    if (feitas.size == n) return j.termina();
+    lista();
+  };
+  const lista = () => {
+    const el = area.querySelector('[data-lista]');
+    if (cruz) {
+      el.innerHTML = `<p class="conta5" aria-live="polite">${feitas.size} de ${n}</p><div class="pontinhos">${cartas.map((_, k) => `<i class="${k < feitas.size ? 'on' : ''}"></i>`).join('')}</div>`;
+      return;
+    }
+    el.innerHTML = `<ul class="cartinha">${cartas
+      .map((c, k) =>
+        feitas.has(k)
+          ? `<li class="feita"><span class="n">${k + 1}</span><span class="t">${esc(c.p)}</span>${I.certo}</li>`
+          : `<li><span class="n">${k + 1}</span><span class="t">Palavra ${k + 1}</span><button type="button" class="bt clar" data-ver="${k}" aria-label="Ver a palavra ${k + 1}">${I.olho}</button><button type="button" class="bt ok" data-a="c${k}" aria-label="Acertaram a palavra ${k + 1}">${I.certo}</button></li>`,
+      )
+      .join('')}</ul>`;
+    el.querySelectorAll('[data-ver]').forEach((b) => {
+      b.onclick = () => {
+        som.toque();
+        espia(area, cartas[+b.dataset.ver]);
+      };
+    });
+  };
+  area.innerHTML = `<div class="dica"><b>${cruz ? 'Líder: faça a mímica das palavras do seu celular' : md.dica[0]}</b>${md.dica[1]}</div><div data-lista style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>${cruz ? '<button class="bt ok" data-a="mais">Acertaram uma palavra</button>' : botaoTroca(j)}`;
+  lista();
+  // acerto por palavra (botões c0, c1...) ou, no modo cruzado, só a contagem (a primeira que falta)
+  j.outra = (a) => (a == 'mais' ? marca(cartas.findIndex((_, k) => !feitas.has(k))) : a[0] == 'c' ? marca(+a.slice(1)) : null);
+  // no fim, o que sobrou entra na conferência como não acertado
+  j.aoFim = () => cartas.forEach((c, k) => !feitas.has(k) && j.entrada(c, false));
 }
 function lousa(area, j) {
   const cores = ['#17324a', '#ff4f6d', '#ff9a2b', '#12a874', '#1f7bff', '#8a5735'],
@@ -5603,6 +6248,7 @@ MINIGAMES.registra(
     regras: [
       'Só o líder vê a palavra: segure a carta para olhar e solte para esconder.',
       'Nenhum som, nem apontar para objetos.',
+      'Na cartinha de 3 ou 5 palavras, o líder vê todas antes de começar e o time acerta na ordem que quiser.',
       'Deixe o celular à vista: a cor do time esvazia junto com o tempo.',
     ],
     passe: 'Passem o celular para o líder, que vai fazer a mímica.',
@@ -5614,6 +6260,10 @@ MINIGAMES.registra(
       'Faça a mímica em câmera lenta',
     ],
     modo: 'mimica',
+    opcoes: [OPC_CARTINHA, OPC_CRUZADO],
+    // no modo cruzado o líder recebe tudo de uma vez no QR, então a vez é sempre uma cartinha
+    quantas: (opc) => (opc.cartinha > 1 ? opc.cartinha : CRUZADO.ativo(opc) ? 5 : 1),
+    cartao: (c) => CRUZADO.cartinha('mimica', [].concat(c)),
     cartas: baralhoCom(PALAVRAS.mimica, 'A', { estátua: 'O' }),
   }),
 );
@@ -5801,6 +6451,7 @@ MINIGAMES.registra({
     'Só o líder vê quais são as palavras do time, em verde.',
     'Ele diz uma palavra e quantas ela liga. Por exemplo: “mar, 2”.',
     'O time toca nas palavras. Errou, volta para o líder. Na bomba, perde 1 ponto e o quadro.',
+    'No modo cruzado, o líder lê o mapa no próprio celular, por um QR, e o time joga neste aqui.',
   ],
   passe: 'Passem o celular para o líder, sem ninguém espiar.',
   desafios: ['Dicas de até 5 letras', 'O time não pode conversar entre si'],
@@ -5826,19 +6477,24 @@ MINIGAMES.registra({
       padrao: 12,
     },
     PULAR,
+    OPC_CRUZADO,
   ],
   cartas: PALAVRAS.agente,
   quantas: (opc) => opc.grade,
   texto: () => '',
-  monta(area, palavras, j) {
+  // sorteia o mapa antes de a tela ser montada, para o QR do líder já sair com ele: A do time, B bomba, N nada
+  arruma(palavras) {
     const ordem = palavras.map((_, i) => i).sort(() => Math.random() - 0.5),
-      nAlvos = ALVOS[palavras.length],
-      itens = palavras.map((p, i) => ({
-        p,
-        aberta: false,
-        tipo: ordem[i] < nAlvos ? 'alvo' : ordem[i] == nAlvos ? 'bomba' : 'nada',
-      }));
-    let toques = 0;
+      alvos = ALVOS[palavras.length];
+    palavras.chave = ordem.map((o) => (o < alvos ? 'A' : o == alvos ? 'B' : 'N')).join('');
+    return palavras;
+  },
+  cartao: (palavras) => CRUZADO.agente(palavras.chave, palavras),
+  monta(area, palavras, j) {
+    const cruz = CRUZADO.ativo(j.opc),
+      itens = palavras.map((p, i) => ({ p, aberta: false, tipo: { A: 'alvo', B: 'bomba', N: 'nada' }[palavras.chave[i]] }));
+    let toques = 0,
+      aviso = '';
     const faltam = () => itens.filter((x) => x.tipo == 'alvo' && !x.aberta).length;
     const grade = (lider) =>
       `<div class="grade">${itens
@@ -5856,8 +6512,18 @@ MINIGAMES.registra({
     const devolve = (msg) => {
       area.innerHTML = `<div class="carta nova"><h2>${msg}</h2><p>Devolvam o celular ao líder. ${faltam() == 1 ? 'Falta 1 palavra' : `Faltam ${faltam()} palavras`}.</p></div><button class="bt sol" data-a="lider">Sou o líder</button>`;
     };
+    // modo cruzado: o mapa está no celular do líder; aqui fica só o quadro do time, sem passar o celular
+    const mesa = () => {
+      area.innerHTML = `<div class="aviso">${aviso || 'O líder dá a dica em voz alta. O time toca nas palavras.'}</div>${grade(false)}<div class="linha"><button class="bt clar" data-a="qr">${I.qr}QR do líder</button>${j.opc.pular === false ? '' : '<button class="bt clar" data-a="pula">Trocar quadro</button>'}</div>`;
+    };
+    const qr = () => {
+      area.innerHTML = `<div class="aviso">${j.vista ? 'QR do líder' : 'Quadro novo! Líder, leia o QR de novo.'}</div>${CRUZADO.caixa(CRUZADO.agente(palavras.chave, palavras))}<button class="bt sol" data-a="pronto">O líder já leu</button>`;
+      CRUZADO.liga(area);
+    };
     // recebe os toques que o motor não conhece
     j.outra = (a) => {
+      if (cruz && a == 'pronto') return (som.toque(), (j.vista = true), (aviso = ''), mesa());
+      if (cruz && a == 'qr') return (som.toque(), qr());
       if (a == 'lider') return (som.toque(), lider());
       if (a == 'parar') return (som.toque(), devolve('Boa!'));
       if (a[0] == 'n') return (som.toque(), (toques = +a.slice(1)), time());
@@ -5873,14 +6539,17 @@ MINIGAMES.registra({
       if (x.tipo == 'nada') {
         som.errado();
         vibra(120);
+        if (cruz) return ((aviso = `“${esc(x.p)}” não era. Líder, dê outra dica.`), mesa());
         return devolve(`“${esc(x.p)}” não era`);
       }
       som.certo();
       j.ponto(1);
       if (!faltam()) return (som.fanfarra(), j.nova());
+      if (cruz) return ((aviso = ''), mesa());
       --toques ? time() : devolve('Boa!');
     };
-    lider();
+    if (cruz) j.vista ? mesa() : qr();
+    else lider();
   },
 });
 
@@ -6649,7 +7318,7 @@ const MENU = {
     for (;;) {
       const [k, x] = (
         await pergunta(
-          `${cabeca('Opções')}${OPCOES.html()}${SENSOR.estado == 'pedir' ? '<button class="bt clar" data-v="inclinar">Permitir inclinação</button>' : ''}<p class="nota">Se as animações travarem, use os gráficos no Leve.</p>`,
+          `${cabeca('Opções')}${OPCOES.html()}${CRUZADO.campoHTML()}${SENSOR.estado == 'pedir' ? '<button class="bt clar" data-v="inclinar">Permitir inclinação</button>' : ''}<p class="nota">Se as animações travarem, use os gráficos no Leve.</p>`,
           'opcoes',
         )
       ).split(':');
