@@ -54,7 +54,7 @@ subprocess.run(['jarsigner', '-keystore', ks, '-storetype', 'PKCS12', '-storepas
 ents = [(n, d, 0 if n == 'resources.arsc' or n.endswith('.png') else 8) for n, d, _ in readzip(tmp + '/v1.apk')]
 writezip(ents, tmp + '/v1aligned.apk')
 p = pkcs12.load_key_and_certificates(open(ks, 'rb').read(), pw.encode())
-out = os.path.join(DIST, 'Imagem-e-Acao-v%s.apk' % ver['name'])
+out = os.path.join(DIST, 'Bafafa-v%s.apk' % ver['name'])
 v2_sign(tmp + '/v1aligned.apk', out, p[1].public_bytes(Encoding.DER), p[0])
 shutil.rmtree(tmp)
 print('APK gerado:', out, os.path.getsize(out), 'bytes')

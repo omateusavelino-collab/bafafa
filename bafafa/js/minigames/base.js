@@ -13,11 +13,17 @@
 //  prepara(time, opc)      roda antes do relógio; o que devolver chega em j.extra
 //  encerra()               roda quando a vez acaba ou é abandonada
 //  j.outra = (a) => ...    recebe botões com outros data-a; j.ponto(n) soma sem trocar; j.nova() troca a carta
+//  j.fecha()               guarda o que está na mesa e entrega outra carta
+//  j.foto = () => dataURL  imagem que acompanha a palavra na conferência do fim da vez
+//  pontos(carta)           quanto vale o acerto (padrão 1); unidade: ['ponto', 'pontos'] muda o nome no placar
+//  mesa(carta)             para cartas com vários acertos: devolve [{t, cat, valor, n}] com o que já foi feito
+//  Minigames com o baralho comum (js/baralho.js) partem de doBaralho({...}), em carta.js: ele já traz a carta
+//  secreta de segurar para ver, as trocas contadas, o desenho e a mímica.
 //  sensor: true            usa a inclinação do celular (js/sensor.js)
 const MINIGAMES = {
   lista: [],
   registra(m) {
-    this.lista.push({ opcoes: [], desafios: [], texto: (c) => c, ...m });
+    this.lista.push({ opcoes: [], desafios: [], texto: (c) => c, pontos: () => 1, unidade: ['acerto', 'acertos'], ...m });
   },
   pega(id) {
     return this.lista.find((m) => m.id == id);
@@ -48,44 +54,127 @@ const MINIGAMES = {
         .sort((a, b) => pts[b.i] - pts[a.i])
         .map(
           ({ t, i }) =>
-            `<div class="${mx && pts[i] == mx ? 'ven' : ''}">${foto(t)}<span>${t.nome}<small>${pts[i]} ${pts[i] == 1 ? 'acerto' : 'acertos'}</small></span>${lado(i)}</div>`,
+            `<div class="${mx && pts[i] == mx ? 'ven' : ''}">${foto(t)}<span>${t.nome}<small>${this.conta(m, pts[i])}</small></span>${lado(i)}</div>`,
         )
         .join('')}</div>${botoes}</div>`,
     );
     return clica();
   },
 
+  // A vez de um time: passar o celular, (carta secreta e contagem, se m.secreta), relógio e conferência das palavras.
   async vez(m, t, opc, usadas) {
     const seg = opc.tempo + (t.extra || 0),
-      mal = (t.mal || opc.desafio) && m.desafios.length ? sorte(m.desafios) : null;
+      mal = (t.mal || opc.desafio) && m.desafios.length ? sorte(m.desafios) : null,
+      praga = mal ? `<div class="aviso">Desafio! ${mal}.</div>` : '';
     t.extra = 0;
     t.mal = false;
     mostra(
-      m.cor,
-      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${m.passe} A cada rodada, um líder diferente.</p>${mal ? `<ul><li class="mal">Desafio! ${mal}.</li></ul>` : ''}<button class="bt clar" data-v="1">Começar: ${seg} segundos</button></div>`,
+      t.cor,
+      `<div class="mg c">${foto(t, 'g')}<h2>${t.nome}</h2><p class="txt">${m.passe} A cada rodada, um líder diferente.</p>${praga}<button class="bt clar" data-v="1">${m.secreta ? 'Pegar a carta' : `Começar: ${seg} segundos`}</button></div>`,
     );
     await clica();
-    const extra = await m.prepara?.(t, opc);
+    const j = { opc, extra: null, outra: null, foto: null, vista: false, trocas: opc.trocas ?? Infinity };
+    let atual = null;
+    if (m.secreta) {
+      // sem pressa: o líder olha a carta antes de o relógio começar
+      for (;;) {
+        atual = this.tira(m, opc, usadas);
+        const modo = MODOS[atual.modo];
+        mostra(
+          t.cor,
+          `<div class="mg"><div class="topo">${foto(t)}<span>Só o líder olha</span></div>${praga}${segredoHTML(atual)}<div class="vale"><p>${I.xis}<span>${modo.nao}</span></p><p>${I.certo}<span>${modo.sim}</span></p></div><div class="linha">${j.trocas > 0 ? `<button class="bt clar" data-v="troca">${rotuloTroca(j)}</button>` : ''}<button class="bt sol" data-v="vai">${modo.vai}</button></div></div>`,
+        );
+        segura(tela, atual);
+        if ((await clica()) == 'vai') break;
+        j.trocas--;
+      }
+      await this.contagem(t, seg);
+      j.vista = true;
+    }
+    j.extra = await m.prepara?.(t, opc);
+    const log = await this.relogio(m, t, j, usadas, atual, seg, praga);
+    return this.confere(m, t, log);
+  },
+  // sorteia sem repetir até acabarem. No baralho comum as usadas são guardadas pela palavra; nos outros, pela posição.
+  tira(m, opc, u) {
+    const l = m.cartas,
+      nome = (k) => (m.baralho ? l[k].p : k);
+    // saves de antes do baralho comum guardavam posições
+    if (m.baralho) u.forEach((x, i) => typeof x == 'number' && l[x] && (u[i] = l[x].p));
+    const qtd = m.quantas?.(opc) || 1,
+      valem = l.map((_, k) => k).filter((k) => !m.vale || m.vale(l[k], opc)),
+      saiu = new Set(u);
+    let livres = valem.filter((k) => !saiu.has(nome(k)));
+    if (livres.length < qtd) {
+      // acabaram: volta a usar as deste tema, sem mexer nas outras
+      const tema = new Set(valem.map(nome));
+      u.splice(0, u.length, ...u.filter((x) => !tema.has(x)));
+      livres = valem;
+    }
+    const cats = new Set(),
+      tiradas = Array.from({ length: qtd }, () => {
+        let de = livres;
+        if (m.baralho) {
+          // primeiro a categoria, depois a palavra; na mesma cartinha as categorias variam
+          const todas = [...new Set(livres.map((k) => l[k].cat))],
+            novas = todas.filter((c) => !cats.has(c)),
+            cat = sorte(novas.length ? novas : todas);
+          cats.add(cat);
+          de = livres.filter((k) => l[k].cat == cat);
+        }
+        const k = sorte(de);
+        livres.splice(livres.indexOf(k), 1);
+        return k;
+      });
+    u.push(...tiradas.map(nome));
+    const c = qtd > 1 ? tiradas.map((k) => l[k]) : l[tiradas[0]];
+    return m.arruma ? m.arruma(c, opc) : c;
+  },
+  async contagem(t, seg) {
+    let pulou = false;
+    for (const n of [3, 2, 1]) {
+      if (pulou) break;
+      mostra(
+        t.cor,
+        `<div class="mg c"><h2>Prepare-se</h2><div class="conta321">${n}</div><p class="txt">${seg} segundos no relógio</p><button class="bt clar" data-pular>Pular contagem</button></div>`,
+      );
+      tela.onclick = (e) => e.target.closest('[data-pular]') && (pulou = true);
+      som.tique();
+      for (let k = 0; k < 8 && !pulou; k++) await pausa(100);
+    }
+    tela.onclick = null;
+  },
+  // devolve o registro da vez: [{t: palavra, cat, valor, n: pontos feitos, pic}]
+  relogio(m, t, j, usadas, atual, seg, praga) {
     return new Promise((ok, falha) => {
-      let pt = 0,
-        atual = null,
+      const log = [];
+      let primeira = !!atual,
+        pt = 0,
         fim = false,
         resta = seg,
         ant = performance.now(),
-        ultS = 99,
+        ultS = Math.ceil(seg),
         trava = 0;
+      // a cor do time esvazia na tela inteira, para dar para ver de longe
       mostra(
-        m.cor,
-        `<div class="mg"><div class="topo">${foto(t)}<div class="tempo"><i></i></div><span class="pt" aria-label="Acertos">0</span></div>${mal ? `<div class="aviso">${mal}</div>` : ''}<div id="area"></div></div>`,
+        '#17324a',
+        `<i class="enche" style="background:${t.cor}"></i><div class="mg"><div class="topo">${foto(t)}<b class="seg-num" data-seg role="timer">${seg}</b><span class="livre"></span><span class="pt" aria-label="${m.unidade[1]}">0</span></div>${praga}<div id="area"></div></div>`,
       );
       const area = $('#area'),
         ptE = tela.querySelector('.pt'),
-        bar = tela.querySelector('.tempo');
+        enche = tela.querySelector('.enche');
+      const numeros = () => tela.querySelectorAll('[data-seg]').forEach((x) => (x.textContent = ultS));
+      const escondeu = () => {
+        if (document.hidden && !fim) MENU.pausar();
+      };
       const para = () => {
         fim = true;
         clearInterval(rel);
         tela.onclick = null;
+        tela.classList.remove('fim');
         aoSair.delete(para);
+        document.removeEventListener('visibilitychange', escondeu);
+        acorda(false);
         m.encerra?.();
       };
       const tenta = (f) => {
@@ -96,80 +185,92 @@ const MINIGAMES = {
           falha(e);
         }
       };
-      const acaba = async () => {
-        para();
-        som.fim();
-        vibra(300);
-        mostra(
-          m.cor,
-          `<div class="mg c">${foto(t, 'g')}<h2>Tempo!</h2><p class="txt">${pt} ${pt == 1 ? 'acerto' : 'acertos'}${atual && m.texto(atual) ? `. A última era “${esc(m.texto(atual))}”.` : ''}</p><button class="bt clar" data-v="1">Continuar</button></div>`,
-        );
-        await pausa(500);
-        await clica();
-        ok(pt);
+      const registra = (n) => {
+        if (m.mesa) return log.push(...m.mesa(atual));
+        const valor = n < 0 ? -1 : m.pontos(atual);
+        log.push({ t: m.texto(atual), cat: atual.cat, valor, n: n && valor, pic: j.foto?.() });
+      };
+      const pinta = () => {
+        const n = this.soma([...log, ...(m.mesa?.(atual) || [])]);
+        if (n == pt) return;
+        ptE.textContent = pt = n;
+        ptE.animate?.([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 250);
       };
       const rel = setInterval(() => {
         const n = performance.now();
         if (!pausado) resta -= (n - ant) / 1000;
         ant = n;
-        bar.firstChild.style.width = Math.max(0, (resta / seg) * 100) + '%';
-        const s = Math.ceil(resta);
-        if (s <= 5 && s > 0 && s != ultS) {
+        enche.style.transform = `scaleY(${Math.max(0, resta / seg)})`;
+        const s = Math.max(0, Math.ceil(resta));
+        if (s != ultS) {
           ultS = s;
-          som.tique();
-          bar.classList.add('fim');
+          numeros();
+          if (s <= 10 && s > 0) {
+            som.tique();
+            tela.classList.add('fim');
+            if (s <= 3) vibra(30);
+          }
         }
-        if (resta <= 0) acaba();
+        if (resta > 0) return;
+        tenta(() => {
+          registra(0);
+          para();
+          som.fim();
+          vibra(300);
+          ok(log);
+        });
       }, 100);
       aoSair.add(para);
-      const soma = (n) => {
-        pt = Math.max(0, pt + n);
-        ptE.textContent = pt;
-        ptE.animate?.([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 250);
-      };
-      const prox = () => {
-        const l = m.cartas,
-          u = usadas;
-        const qtd = m.quantas?.(opc) || 1,
-          valem = l.map((_, k) => k).filter((k) => !m.vale || m.vale(l[k], opc));
-        let livres = valem.filter((k) => !u.includes(k));
-        if (livres.length < qtd) {
-          // acabaram: volta a usar as deste tema, sem mexer nas outras
-          u.splice(0, u.length, ...u.filter((k) => !valem.includes(k)));
-          livres = valem;
-        }
-        const tiradas = Array.from(
-          { length: qtd },
-          () => livres.splice(Math.floor(Math.random() * livres.length), 1)[0],
-        );
-        u.push(...tiradas);
-        atual = qtd > 1 ? tiradas.map((k) => l[k]) : l[tiradas[0]];
-        tenta(() => m.monta(area, atual, j));
-      };
+      document.addEventListener('visibilitychange', escondeu);
+      acorda(true);
+      const prox = () =>
+        tenta(() => {
+          if (!primeira) {
+            atual = this.tira(m, j.opc, usadas);
+            j.vista = false;
+          }
+          primeira = false;
+          j.foto = null;
+          j.valor = m.pontos(atual);
+          m.monta(area, atual, j);
+          pinta();
+          numeros();
+        });
       const acao = (f) => () => {
         const n = performance.now();
         if (fim || pausado || n < trava) return;
         trava = n + 250;
-        f();
-        prox();
+        if (f() !== false) prox();
       };
-      const j = {
-        opc,
-        extra,
-        outra: null,
-        ponto: soma,
+      Object.assign(j, {
+        pinta,
+        numeros,
+        ponto: (n) => {
+          log.push({ t: '', valor: n, n });
+          pinta();
+        },
         nova: prox,
+        // guarda o que está na mesa e entrega outra carta
+        fecha: () => {
+          registra(0);
+          prox();
+        },
         acertou: acao(() => {
           som.certo();
-          soma(1);
+          registra(1);
         }),
-        pula: acao(() => som.toque()),
+        pula: acao(() => {
+          if (j.trocas <= 0) return false;
+          j.trocas--;
+          som.toque();
+          registra(0);
+        }),
         multa: acao(() => {
           som.errado();
           vibra(200);
-          soma(-1);
+          registra(-1);
         }),
-      };
+      });
       tela.onclick = (e) => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (a == 'ok') j.acertou();
@@ -182,6 +283,32 @@ const MINIGAMES = {
       };
       prox();
     });
+  },
+  // nunca fica abaixo de zero, nem no meio da vez
+  soma: (log) => log.reduce((s, x) => Math.max(0, s + x.n), 0),
+  conta: (m, n) => `${n} ${m.unidade[n == 1 ? 0 : 1]}`,
+  // fim da vez: mostra as palavras e os desenhos; tocar em uma corrige o que foi marcado errado
+  async confere(m, t, log) {
+    const linhas = log.filter((x) => x.t);
+    let y = 0,
+      espera = 600;
+    for (;;) {
+      const pt = this.soma(log);
+      mostra(
+        t.cor,
+        `<div class="mg${linhas.length ? '' : ' c'}"><div class="fimvez">${foto(t, linhas.length ? '' : 'g')}<div><h2>Tempo!</h2><p>${this.conta(m, pt)}</p></div></div>${linhas.length ? `<p class="txt">Acertaram no último segundo ou marcaram errado? Toque na palavra para corrigir.</p><div class="revisao">${linhas.map((x, i) => `<button data-v="r${i}" class="${x.n > 0 ? 'bom' : x.n < 0 ? 'mau' : ''}" aria-pressed="${!!x.n}">${x.pic ? `<img src="${x.pic}" alt="Desenho">` : ''}<span>${esc(x.t)}<small>${x.valor < 0 ? 'Buzina' : x.cat ? CATEGORIAS[x.cat].nome : x.n ? 'Acertou' : 'Não valeu'}</small></span><b>${x.n > 0 ? '+' + x.n : x.n < 0 ? '−1' : '0'}</b></button>`).join('')}</div>` : ''}<button class="bt clar" data-v="ok">Continuar</button></div>`,
+      );
+      const lista = tela.querySelector('.revisao');
+      if (lista) lista.scrollTop = y;
+      // evita que o último toque da vez já aperte alguma coisa aqui
+      if (espera) await pausa(espera);
+      espera = 0;
+      const v = await clica();
+      if (v == 'ok') return pt;
+      const x = linhas[+v.slice(1)];
+      x.n = x.n ? 0 : x.valor;
+      y = lista.scrollTop;
+    }
   },
 };
 const PULAR = {

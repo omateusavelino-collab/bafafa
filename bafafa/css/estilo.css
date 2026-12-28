@@ -1140,3 +1140,295 @@ div.item:active {
 .nums .bt {
   padding-inline: 4px;
 }
+
+/* relógio: a cor do time esvazia na tela inteira */
+.enche {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform 0.12s linear;
+}
+#tela .mg {
+  position: relative;
+}
+.topo .livre {
+  flex: 1;
+}
+.seg-num {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 7px 12px;
+  min-width: 66px;
+  text-align: center;
+  font: 400 28px/1 var(--tit);
+  font-variant-numeric: tabular-nums;
+}
+#tela.fim .seg-num,
+#tela.fim .placa {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff;
+}
+.relogio {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.placa {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 34px;
+  padding: 14px 30px 18px;
+  min-width: min(66vw, 290px);
+  text-align: center;
+}
+.placa b {
+  display: block;
+  font: 400 min(34vw, 20dvh, 140px) / 1 var(--tit);
+  font-variant-numeric: tabular-nums;
+}
+.dica {
+  background: var(--ink);
+  border-radius: 18px;
+  padding: 10px 18px;
+  text-align: center;
+}
+.dica b {
+  display: block;
+  font: 400 22px/1.2 var(--tit);
+}
+
+/* carta secreta */
+.segredo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  touch-action: none;
+}
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--c);
+  color: var(--t);
+  font: 400 20px/1.1 var(--tit);
+}
+.palco {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.dentro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+}
+.capa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--c);
+  color: var(--t);
+  border-top: 3px solid rgba(255, 255, 255, 0.35);
+  font: 400 24px/1.1 var(--tit);
+  transition: transform 0.26s ease;
+}
+.capa svg.i {
+  width: 72px;
+  height: 72px;
+}
+.aberto .capa {
+  transform: translateY(-103%);
+}
+.segredo .pal {
+  font: 400 clamp(36px, 11.5vw, 60px)/1.05 var(--tit);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.segredo .pal.media {
+  font-size: clamp(28px, 8.5vw, 44px);
+}
+.segredo .pal.menor {
+  font-size: clamp(22px, 6.8vw, 34px);
+}
+.vale {
+  display: grid;
+  gap: 6px;
+  background: var(--ink);
+  border-radius: 18px;
+  padding: 11px 14px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.vale p {
+  display: flex;
+  gap: 10px;
+}
+.vale svg.i {
+  color: #ff8aa0;
+  margin-top: 1px;
+}
+.vale p + p svg.i {
+  color: #6dffc4;
+}
+.espiada {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  padding: 20vh 24px;
+  background: rgba(10, 32, 56, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.espiada .segredo {
+  width: 100%;
+  max-width: 460px;
+}
+
+/* cartinha */
+.lista5 {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.mg .lista5 li,
+.lista5 button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 14px;
+  border-left: 9px solid var(--c);
+  padding: 8px 12px;
+  font: 400 19px/1.15 var(--tit);
+  text-align: left;
+}
+.lista5 span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.lista5 li > svg.i,
+.lista5 button > svg.i:first-child {
+  color: var(--c);
+}
+.lista5.toca {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.lista5.toca button {
+  background: #fff;
+  font-size: 23px;
+}
+.lista5.toca [aria-pressed='true'] {
+  background: #c9f2e0;
+}
+.lista5.toca [aria-pressed='true'] span {
+  text-decoration: line-through;
+}
+
+/* conferência no fim da vez */
+.fimvez {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 52px;
+}
+.fimvez img {
+  width: 76px;
+}
+.fimvez p {
+  font: 400 22px/1.2 var(--tit);
+}
+.mg.c .fimvez {
+  flex-direction: column;
+  padding: 0;
+}
+.fimvez + .txt {
+  margin: 0;
+  font-size: 16px;
+}
+.revisao {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.revisao button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  text-align: left;
+  font: 400 20px/1.15 var(--tit);
+}
+.revisao .bom {
+  background: #c9f2e0;
+}
+.revisao .mau {
+  background: #ffd3da;
+}
+.revisao img {
+  width: 104px;
+  max-height: 120px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 12px;
+}
+.revisao span {
+  flex: 1;
+}
+.revisao small {
+  display: block;
+  font:
+    800 14px/1.3 Nunito,
+    sans-serif;
+  color: #3d566a;
+}
+.revisao b {
+  font-weight: 400;
+  font-size: 26px;
+}
+.ferr {
+  gap: 4px;
+}
+.ferr button {
+  border-width: 3px;
+}
+.ponta {
+  border-radius: 50%;
+  background: var(--ink);
+}

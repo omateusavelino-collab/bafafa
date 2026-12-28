@@ -16,5 +16,14 @@ $('#mapa .zoom').onclick = (e) => {
   if (z == 'girar') M.foco.gira(Math.PI / 4);
 };
 for (const b of document.querySelectorAll('#mapa [data-z]')) b.innerHTML = I[b.dataset.z];
+// botão voltar do Android (o APK chama window.__back): fecha a página aberta, pausa o jogo ou sai do app
+window.__back = () => {
+  const sair = painel.classList.contains('on') && painel.querySelector('[data-v="sair"]');
+  if (pausado) modal.querySelector('[data-v="nao"],[data-v="segue"]')?.click();
+  else if (sair) sair.click();
+  else if (!$('#logo').hidden) window.Android?.exit?.();
+  else MENU.pausar();
+  return true;
+};
 M.liga();
 MENU.abre();

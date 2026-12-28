@@ -344,7 +344,7 @@ async function minigame() {
     }
     await MINIGAMES.apresenta(
       m,
-      `Cada acerto vale ${REGRAS.porAcerto * mult()} moedas. O time com mais acertos ganha +${REGRAS.bonusVencedor * mult()}.`,
+      `Cada ${m.unidade[0]} vale ${REGRAS.porAcerto * mult()} moedas. O time com mais ${m.unidade[1]} ganha +${REGRAS.bonusVencedor * mult()}.`,
     );
     const p = await MINIGAMES.rodada(
         m,

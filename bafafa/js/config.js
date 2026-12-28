@@ -109,5 +109,7 @@ const OPCOES = {
   },
 };
 const vibra = (ms) => {
-  if (OPCOES.v.vibrar) navigator.vibrate?.(ms);
+  if (!OPCOES.v.vibrar) return;
+  if (window.Android?.vibrate) Android.vibrate(ms); // dentro do APK
+  else navigator.vibrate?.(ms);
 };

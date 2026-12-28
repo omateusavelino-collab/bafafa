@@ -1,10 +1,11 @@
-"""Gera os ícones do app em android/icons. Precisa do Pillow e do arquivo da fonte (src/fonts/Boldonse-Regular.ttf, opcional).
+"""Gera os ícones do app em android/icons. Precisa do Pillow e do arquivo TTF da fonte Boldonse.
 Uso: python tools/mkicons.py caminho/para/Boldonse-Regular.ttf"""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'android', 'icons')
-FONT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'src', 'fonts', 'Boldonse-Regular.ttf')
+if len(sys.argv) < 2: sys.exit(__doc__)
+FONT = sys.argv[1]
 RED = (235, 75, 52, 255); PAPER = (244, 238, 223, 255); INK = (23, 22, 27, 255)
 
 def glyph_layer(size, k=1.0):

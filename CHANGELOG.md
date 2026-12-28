@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0
+- O Bafafá passa a ser o jogo principal, e os jogos do Imagem & Ação+ viram minigames dele, na roleta e no menu de minigames avulsos.
+- Minigame novo, Cartinha: 5 palavras de uma vez, em qualquer ordem. Completou, vem outra.
+- Minigame novo, Carta surpresa: cada carta sorteia a categoria e se é desenho ou mímica. Difícil e Expressões valem 2 pontos.
+- Rabisco e Sem um pio seguem o jogo antigo: carta secreta de segurar para ver, lembrete do que pode e não pode, trocas contadas e contagem 3, 2, 1. O Rabisco ganhou borracha e espessura do traço, e dá para desenhar no papel.
+- Baralho comum com cerca de 1.580 palavras em 6 categorias, com versões adulta, infantil e mista.
+- Em todos os minigames, a cor do time esvazia na tela inteira com o tempo, a tela fica acesa e o jogo pausa se você sair do app.
+- No fim da vez aparecem as palavras e os desenhos. Tocar em uma palavra corrige o que foi marcado errado.
+- APK: vibração e botão voltar ligados ao Bafafá.
+- Saíram os modos Tabuleiro e Ilha, o cadastro de jogadores, as palavras próprias e as equipes 5 e 6. Partidas salvas do Imagem & Ação+ não abrem; as do Bafafá continuam abrindo.
+
 ## 2.3.0
 - Novo modo Ilha, em 2,5D: uma ilha com vulcão e um anel de casas, vista de cima por uma câmera em perspectiva que acompanha e orbita o peão. Mapa em canvas, sem 3D de verdade, no mesmo visual de papel e tinta.
 - Cada rodada tem duas fases. No mapa, cada equipe rola o dado (um ou dois), o peão pula casa a casa com a contagem de passos e a casa onde para entra em ação. Depois, cada equipe joga uma Cartinha de 5 palavras: cada acerto vale 2 moedas e quem fizer mais acertos ganha +5.

@@ -1,41 +1,44 @@
-# Imagem & Ação+
+# Bafafá
 
-Jogo de festa em português para passar o celular de mão em mão. Uma pessoa da equipe desenha ou faz mímica, a equipe adivinha antes do tempo acabar.
+Jogo de festa em português para jogar em times, com um aparelho só. Cada time rola o dado, anda por uma ilha 3D, junta moedas, compra troféus e disputa minigames de desenho, mímica e palavras.
 
 Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica salvo só no aparelho.
 
 **Jogar no navegador:** `https://SEU-USUARIO.github.io/NOME-DO-REPO/` (depois de ativar o GitHub Pages)
 **Baixar o APK (Android):** aba [Releases](../../releases)
 
-## O que tem
+## Minigames
 
-| Recurso | Detalhe |
+| Minigame | Como é |
 |---|---|
-| Equipes | De 2 a 6, com cor e nome, e rodízio de quem desenha se os jogadores forem cadastrados |
-| Como jogar | Desenho, mímica ou sorteio entre os dois a cada rodada |
-| Modos | Tabuleiro em mapa, Ilha (2,5D), Pontos e Cartinha de 5 palavras |
-| Ilha (2,5D) | Uma ilha com vulcão e um anel de casas, vista por uma câmera em perspectiva que orbita o peão. Cada rodada tem duas fases: todos andam no mapa (dado, casas especiais, moedas, lojinha, troféu de 20 moedas) e depois cada equipe joga uma Cartinha de 5 palavras; cada acerto vira 2 moedas e quem acerta mais ganha +5. Itens: dado duplo, ampulheta, praga e escudo. Evento do vulcão (lava mais cara). Vence quem tem mais troféus |
-| Tabuleiro | Mapa horizontal em tela cheia: caminho sinuoso da Largada à Chegada em 4 regiões (Praia, Floresta, Montanha e Céu), peões que pulam casa a casa com contagem de passos, câmera que segue quem anda, "Ver tudo" para enxergar o caminho inteiro e casas especiais: estrela (todos jogam), bônus (+3), recuo (-3) e troca de lugar. Na tela de jogo, que fica na vertical, um preview do mapa (centrado na equipe da vez) e uma trilha com as regiões mostram onde cada equipe está; tocar no preview abre o tabuleiro ampliado |
-| Desenho na tela | Cores, espessura, borracha e desfazer; o desenho aparece junto da resposta no fim da rodada |
-| Palavras | 6 categorias para adultos, 4 para crianças, sem repetir até acabarem, mais palavras próprias |
-| Cronômetro | A cor da equipe esvazia na tela inteira, dá para ver de longe; pausa, tique-taque e contagem 3, 2, 1 |
-| Partida salva | Fechou o app? Continue de onde parou. "Marquei errado" desfaz o último resultado |
+| Rabisco | O líder desenha na tela ou no papel e o time adivinha |
+| Sem um pio | Mímica |
+| Cartinha | Cinco palavras de uma vez, em qualquer ordem |
+| Carta surpresa | Sorteia a categoria e se é desenho ou mímica. As difíceis valem 2 |
+| Língua presa | Dar dicas sem falar as palavras proibidas |
+| Na testa | Descobrir quem você é fazendo perguntas |
+| Vice-versa | O time descreve e só o líder adivinha |
+| Agente secreto | Uma dica liga várias palavras secretas |
+
+Eles saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco, Sem um pio, Cartinha e Carta surpresa vieram do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
 
 ## Estrutura
 
 ```
-src/             O jogo (HTML, CSS, JS, palavras e fontes). É aqui que se edita.
-                 app.js = telas e regras, map.js = tabuleiro em mapa horizontal, island.js = modo Ilha (2,5D), data.js = palavras
+bafafa/          O jogo. É aqui que se edita.
+  js/minigames/  Um arquivo por minigame; base.js é o motor e carta.js tem as peças de desenho e mímica
+  js/baralho.js  Palavras por categoria
+  js/palavras.js Palavras dos outros minigames
 android/base/    Manifesto, classes.dex e resources.arsc do casco Android (WebView)
 android/icons/   Ícones do app (gerados por tools/mkicons.py)
 tools/           Scripts de build, assinatura e ícones
 version.json     Nome, código, pacote e rótulo do app
-index.html       Jogo em arquivo único (gerado; usado pelo GitHub Pages)
+index.html       Jogo em arquivo único (gerado; usado pelo GitHub Pages e pelo APK)
 ```
 
 ## Rodar localmente
 
-Abra `src/index.html` no navegador. Não precisa de servidor nem de instalação.
+Abra `bafafa/index.html` no navegador. Não precisa de servidor nem de instalação.
 
 ## Gerar o jogo em arquivo único
 
@@ -66,19 +69,10 @@ Para lançar uma versão nova, edite `version.json` (o nome precisa ter 5 caract
 
 Para regenerar os ícones: `python tools/mkicons.py caminho/para/Boldonse-Regular.ttf` (precisa do Pillow e do arquivo TTF da fonte, que não vai no repositório).
 
-## Modo Ilha em 2,5D
-
-O mapa da Ilha é um único canvas 2D. Não usa WebGL nem biblioteca 3D: o app calcula a projeção em perspectiva (câmera inclinada, com distância e giro) e desenha tudo em ordem de profundidade (árvores, casas, peões, vulcão). Isso mantém o APK leve e o visual de papel e tinta do resto do jogo. O desenho se adapta ao aparelho: se um quadro demorar muito, a resolução do canvas cai sozinha. Quem prefere menos movimento (configuração de acessibilidade do sistema) vê a câmera sem deslizes e os pulos sem salto.
-
-## Tabuleiro na horizontal
-
-Só o tabuleiro fica na horizontal; o resto do jogo continua na vertical. O APK é travado na vertical (`screenOrientation=portrait` no manifesto), então a tela do tabuleiro gira 90° por CSS e a pessoa vira o celular de lado. O botão **Inverter** escolhe para que lado. Se o aparelho girar de verdade, como no navegador do celular com a rotação liberada, a tela usa a horizontal real e o botão some. A folha da legenda gira junto com o mapa.
-
 ## Como o APK funciona
 
 É uma casca Android mínima que abre `assets/index.html` dentro de uma WebView, vibra pelo aparelho e trata o botão voltar. O `build_apk.py` troca o jogo, os ícones, o nome, o pacote e a versão, e assina o resultado nos esquemas v1 e v2.
 
-## Licenças
+## Licença
 
-- Código: [MIT](LICENSE).
-- Fontes **Boldonse** e **Work Sans**: SIL Open Font License 1.1. As licenças estão em `src/fonts/` e devem acompanhar as fontes em qualquer redistribuição. As fontes embutidas são subconjuntos (só caracteres latinos usados no app).
+Código: [MIT](LICENSE).

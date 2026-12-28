@@ -175,7 +175,7 @@ const MENU = {
   },
   async ajuda() {
     await pergunta(
-      `${cabeca('Como jogar')}<ul class="ajuda"><li>Formem de 2 a 4 times, com 2 ou mais pessoas cada. Todos usam este aparelho.</li><li>Na sua vez, role o dado e ande pela ilha. A casa onde parar dá ou tira alguma coisa.</li><li>Nas bifurcações, escolham o caminho. Atalhos têm mais armadilhas, e o mapa mostra o que cada casa faz.</li><li>Ao passar pelo troféu, dá para comprá-lo por ${REGRAS.precoTrofeu} moedas. Ele muda de lugar em seguida.</li><li>No fim da rodada, todos os times disputam um minigame que vale moedas.</li><li>As ${REGRAS.rodadasDobradas} últimas rodadas valem o dobro.</li><li>Vence quem tiver mais troféus. Moedas desempatam.</li></ul>`,
+      `${cabeca('Como jogar')}<ul class="ajuda"><li>Formem de 2 a 4 times, com 2 ou mais pessoas cada. Todos usam este aparelho.</li><li>Na sua vez, role o dado e ande pela ilha. A casa onde parar dá ou tira alguma coisa.</li><li>Nas bifurcações, escolham o caminho. Atalhos têm mais armadilhas, e o mapa mostra o que cada casa faz.</li><li>Ao passar pelo troféu, dá para comprá-lo por ${REGRAS.precoTrofeu} moedas. Ele muda de lugar em seguida.</li><li>No fim da rodada, todos os times disputam um minigame que vale moedas.</li><li>As ${REGRAS.rodadasDobradas} últimas rodadas valem o dobro.</li><li>Vence quem tiver mais troféus. Moedas desempatam.</li></ul><h3>Sinais da mímica</h3><ul class="ajuda"><li><b>Dedos no ar:</b> número de palavras.</li><li><b>Dedos no antebraço:</b> qual sílaba.</li><li><b>Puxar a orelha:</b> soa como.</li><li><b>Mãos se afastando ou se juntando:</b> palavra mais longa ou mais curta.</li><li><b>Tocar o nariz e apontar:</b> acertou.</li></ul>`,
     );
   },
 

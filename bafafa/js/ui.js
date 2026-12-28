@@ -67,6 +67,21 @@ const I = {
   ),
   lapis: sv('<path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/>'),
   boca: sv('<path d="M4 5h16v11h-9l-5 4v-4H4zM8 8l8 5M16 8l-8 5"/>'),
+  borracha: sv('<path d="M8 20h12M5 15l9-10 6 5.500-8 9.500H9z"/>'),
+  certo: sv('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  xis: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+  cartas: sv(
+    '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',
+  ),
+  estrela: sv('<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>'),
+  pino: sv('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'),
+  caixa: sv('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'),
+  raio: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+  chama: sv('<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.200 1 2 2 2 0-3-1-5 1-8z"/>'),
+  ingresso: sv(
+    '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.200a1.800 1.800 0 0 0 0 3.600V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.200a1.800 1.800 0 0 0 0-3.600z"/><path d="M14 6v12" stroke-dasharray="2 3"/>',
+  ),
+  aspas: sv('<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>'),
   mimica: sv('<circle cx="12" cy="4.500" r="2.500"/><path d="M12 8v7M4 6l8 3 8-3M8 21l4-6 4 6"/>'),
 };
 const BICHOS = [
@@ -184,3 +199,16 @@ const clica = () =>
         }
       }),
   );
+
+// mantém a tela acesa enquanto o relógio corre, onde o aparelho permite
+let travaTela = null;
+async function acorda(sim) {
+  const antes = travaTela;
+  travaTela = null;
+  try {
+    const nova = sim ? navigator.wakeLock?.request('screen') : null;
+    travaTela = nova;
+    await nova;
+    (await antes)?.release();
+  } catch {}
+}

@@ -3,14 +3,14 @@
 ## Estrutura
 
 - `bafafa/` é o jogo principal: edite direto lá e teste abrindo `bafafa/index.html` no navegador.
-- `src/` é o jogo antigo (Imagem & Ação+), fonte de palavras: não altere.
-- O `index.html` da raiz é gerado de `src/`: nunca edite à mão.
-- Não carregue scripts dos dois jogos na mesma página: ambos usam o escopo global.
+- O jogo antigo (Imagem & Ação+) virou minigames do Bafafá. O código dele está só no histórico do Git.
+- O `index.html` da raiz é gerado de `bafafa/`: nunca edite à mão. Depois de mudar o jogo, rode `python3 tools/build_html.py`.
+- Os scripts usam o escopo global: não repita nomes entre arquivos.
 
 ## Código
 
-- Minigame novo: um arquivo em `bafafa/js/minigames/` e uma linha no `bafafa/index.html`. O formato está no topo de `base.js`.
-- Palavras novas entram no fim das listas, porque as partidas salvas guardam a posição das cartas.
+- Minigame novo: um arquivo em `bafafa/js/minigames/` e uma linha no `bafafa/index.html`. O formato está no topo de `base.js`. Desenho, mímica e afins partem de `doBaralho`, em `carta.js`.
+- Palavras novas entram no fim das listas de `palavras.js` e `baralho.js`, porque as partidas salvas guardam a posição das cartas.
 - Arquivos de código novos começam com um comentário com o nome do arquivo.
 - Nada que exija internet, câmera ou microfone.
 
