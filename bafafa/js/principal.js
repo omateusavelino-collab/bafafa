@@ -28,3 +28,8 @@ window.__back = () => {
 };
 M.liga();
 MENU.abre();
+if (SALA.leRapido(location.hash)) {
+  const h = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  VIVO.entrarSala(h);
+}

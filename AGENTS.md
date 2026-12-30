@@ -17,8 +17,8 @@
 - Jogar nunca exige internet, câmera ou microfone, e tudo o que segue vem desligado por padrão. O jogo não coleta nem envia dados.
 - Exceção única, só no modo "Celular do líder" (QR e ao vivo), e só com estes limites:
   - **Câmera:** apenas para ler o QR do outro celular (`js/leitor.js`). Nada de gravar, enviar imagem ou usar microfone.
-  - **Rede:** apenas a conexão direta entre dois celulares da mesma rede (`js/sala.js`, WebRTC com `iceServers` vazio). Sem STUN, TURN, servidor de sinalização, analytics, fontes ou scripts externos, e sem `fetch`/WebSocket para endereço de fora.
-  - **APK:** o casco (`android/java`) libera só a câmera, só para o endereço do próprio jogo, e bloqueia qualquer pedido a outro endereço. A permissão `INTERNET` existe porque o Android a exige até para a rede local; não a use para mais nada.
+  - **Rede:** no modo ao vivo (`js/sala.js`), caminho principal por relé MQTT sobre WebSocket seguro (`wss`, 4 servidores em paralelo, 1 QR só) e caminho manual offline por WebRTC direto (`iceServers` vazio, 2 QRs).
+  - **APK:** o casco (`android/java`) libera só a câmera, só para o endereço do próprio jogo, e bloqueia pedidos HTTP externos. A permissão `INTERNET` libera o relé `wss` e a rede local.
 - A página `c/` não pode coletar dados, usar analytics, fontes ou scripts externos. O segredo vai só depois do `#` do link.
 - O segredo de uma vez tem um formato só (`1~tipo~dados`: `m`/`d` palavras, `a` mapa, `t` Língua presa, `r` Vice-versa, `s` Na testa), definido em `cruzado.js`, lido por `c/index.html` (QR) e por `CONVIDADO.analisa` em `vivo.js` (ao vivo). Mude os três juntos.
 - Minigame com celular do líder: inclua `OPC_CRUZADO` (QR e ao vivo) ou `OPC_VIVO` (só ao vivo) em `opcoes`. Com `cartao(carta, opc)` ele entra nos dois modos; com `vivo: true` ele trata o modo ao vivo sozinho (`j.modo == 'vivo'`, `LIDER.carta()`). Toques do líder chegam como `data-a` (veja `LIDER.PERMITIDOS`).
