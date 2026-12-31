@@ -2,7 +2,7 @@
 
 Jogo de festa em português para jogar em times, com um aparelho só. Cada time rola o dado, anda por uma ilha 3D, junta moedas, compra troféus e disputa minigames de desenho, mímica e palavras.
 
-Funciona offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica salvo só no aparelho. O modo *Celular do líder* é opcional e usa só a câmera (para ler QR) e a rede Wi-Fi local entre os dois celulares.
+Funciona offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica salvo só no aparelho. Jogar com *vários celulares* é opcional: usa a câmera, só para ler o QR, e a rede, só para ligar os celulares da partida.
 
 **Jogar no navegador:** `https://SEU-USUARIO.github.io/NOME-DO-REPO/` (depois de ativar o GitHub Pages)
 **Baixar o APK (Android):** aba [Releases](../../releases)
@@ -15,35 +15,57 @@ Funciona offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica salv
 | Sem um pio | Mímica |
 | Língua presa | Dar dicas sem falar as palavras proibidas |
 | Na testa | Descobrir quem você é fazendo perguntas |
-| Vice-versa | O líder só pode dizer 3 coisas que a palavra não é |
-| Agente secreto | Uma dica liga várias palavras secretas |
+| Sintonia | Só o líder vê o alvo na escala; com uma dica, o time põe o ponteiro no lugar |
+| Dica única | O time escreve dicas em segredo, as repetidas caem e o líder adivinha (só com sala) |
+| Agente secreto | Dois lados disputam um quadro de 25 palavras: uma dica liga várias delas |
+
+**Líder da rodada:** ao começar, escreva os nomes de cada time (opcional). A cada rodada o jogo escolhe um líder diferente, que rola o dado, escolhe o caminho e conduz o minigame.
 
 **Cartinha (Sem um pio):** o ajuste *Cartinha* faz o líder ver 3 ou 5 palavras antes de começar, de categorias variadas. O time acerta na ordem que quiser, o líder marca cada acerto e a vez termina na hora se todas saírem.
 
-**Celular do líder:** o ajuste *Celular do líder* manda o segredo (palavra, mapa, cartinha) para o celular do líder, para o celular do jogo ficar à vista de todos, com o relógio e o placar.
-- **QR:** o jogo desenha um QR, o líder lê com a câmera do próprio celular e abre a página `c/`. Não precisa instalar nada no celular dele. Funciona no Sem um pio, no Rabisco e no Agente secreto.
-- **Ao vivo:** os dois celulares ficam ligados direto pela rede Wi-Fi (WebRTC, sem servidor), e o segredo chega sozinho, sem QR a cada palavra. Funciona em todos os minigames:
+## Um aparelho ou vários
+
+Ao tocar em **Novo jogo** (e também nos minigames separados), vocês escolhem:
+
+- **Um aparelho só:** ele passa de mão em mão. O líder olha o segredo escondido e devolve.
+- **Criar sala:** o aparelho que roda o jogo vira o **host** e fica na mesa, à vista de todos. Cada jogador entra com o próprio celular.
+
+O **host** é um aparelho. O **líder** é uma pessoa, e muda a cada rodada. O segredo (palavra, mapa, cartinha) vai só para o celular do líder da vez. O Agente secreto e a Dica única só existem com sala.
+
+Para entrar, toque em **Entrar** no menu do Bafafá e digite o código de 5 letras da tela do host, ou leia o QR. Se o jogo estiver aberto num site, a câmera do celular também abre o QR direto. Cada pessoa escolhe o time e o nome. Quem não tem celular joga do mesmo jeito: alguém do time empresta o seu, ou o líder usa o host. Se a conexão cair, o celular volta sozinho.
 
 | Minigame | O que o celular do líder faz |
 |---|---|
 | Sem um pio, Rabisco | Mostra a palavra (segurar para ver). Na cartinha, o líder toca em cada palavra que o time acerta |
-| Agente secreto | Mostra o mapa do quadro e as palavras que o time já abriu |
-| Língua presa | Mostra a palavra e as proibidas; o rival fica com o celular do jogo e a buzina |
-| Vice-versa | Mostra a palavra e conta as negações, em sincronia com o celular do jogo |
-| Na testa | Vai na testa e mede a inclinação; o celular do jogo fica com o time |
+| Agente secreto | Mostra aos líderes dos times o mapa do quadro e as palavras já abertas |
+| Língua presa | Mostra a palavra e as proibidas; um rival fica com o host e a buzina |
+| Sintonia | Mostra onde está o alvo |
+| Dica única | O líder adivinha sem ver a palavra; os outros celulares servem para escrever as dicas e os bloqueios |
+| Na testa | Vai na testa e mede a inclinação; o host fica com o time |
 
-Para ligar os celulares: no menu, **Ao vivo**. Um toca em *Criar sala* (será o do jogo) e o outro em *Entrar numa sala* (será o do líder). Eles trocam dois QR Codes pela câmera e ficam conectados. Os dois precisam estar na mesma rede Wi-Fi (ou um no ponto de acesso do outro), e a rede não pode bloquear a comunicação entre aparelhos.
+A ligação usa servidores públicos de mensagens pela internet. Sem internet, dá para ligar cada celular pelo mesmo Wi-Fi, com dois QR Codes (*Ligar um celular sem internet*).
 
-Eles saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco e Sem um pio reúnem o desenho e a mímica do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
+Os minigames saem na roleta no fim de cada rodada e também podem ser jogados separados, pelo menu. Rabisco e Sem um pio reúnem o desenho e a mímica do Imagem & Ação+, o jogo anterior deste repositório, e usam o mesmo baralho de cerca de 1.580 palavras (adulto, infantil ou misto).
 
 ## Estrutura
 
 ```
 bafafa/          O jogo. É aqui que se edita.
-  js/minigames/  Um arquivo por minigame; base.js é o motor e carta.js tem as peças de desenho e mímica
-  js/baralho.js  Palavras por categoria
-  js/palavras.js Palavras dos outros minigames
-c/               Página do cartão do modo QR (estática, vai direto para o GitHub Pages)
+  minigames/     Uma pasta por minigame: jogo.js (regras e telas), palavras.js (a lista) e estilo.css
+    desenho/     Rabisco
+    mimica/      Sem um pio
+    tabu/        Língua presa
+    testa/       Na testa
+    sintonia/    Sintonia
+    dica/        Dica única
+    agente/      Agente secreto
+    comum/       Motor, ajustes, carta secreta e o baralho por categorias (Rabisco e Sem um pio)
+  js/nucleo/     Configuração, interface, som, partidas salvas e menu
+  js/tabuleiro/  Mapa, ilha 3D, casas, itens, roleta e partida
+  js/aovivo/     Host e celulares: QR, leitor, conexão e telas
+  js/lib/        Three.js
+  css/           Visual geral e do modo com vários celulares
+c/               Página do cartão por QR (estática; fora dos menus por enquanto)
 android/java/    Casco Android (WebView com câmera), em código-fonte
 android/res/     Tema e ícone adaptativo; android/icons tem os PNG dos ícones
 android/base/    Casco antigo (sem câmera nem rede), só para consulta
@@ -53,13 +75,9 @@ version.json     Nome, código, pacote e rótulo do app
 index.html       Jogo em arquivo único (gerado; usado pelo GitHub Pages e pelo APK)
 ```
 
-## Modo QR: publicar a página do cartão
+### Mudar as palavras
 
-1. Ative o GitHub Pages da raiz do repositório. A pasta `c/` passa a ficar em `https://SEU-USUARIO.github.io/NOME-DO-REPO/c/`.
-2. No jogo pela web, o endereço é descoberto sozinho. No APK, informe-o em **Opções > Endereço do cartão**.
-3. Nos minigames, escolha *Celular do líder: QR*. O convidado só precisa de internet na primeira vez que abre a página; depois ela abre offline.
-
-O modo **Ao vivo** não usa a página `c/` nem internet.
+Abra o `palavras.js` do minigame e escreva uma palavra por linha, em qualquer ordem. No Língua presa, cada linha é `Palavra|cinco,proibidas,separadas,por,vírgula`. As palavras por categoria do Rabisco e do Sem um pio ficam em `minigames/comum/baralho.js`. Depois, rode `python tools/build_html.py`.
 
 ## Rodar localmente
 

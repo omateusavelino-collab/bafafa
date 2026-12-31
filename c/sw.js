@@ -1,5 +1,5 @@
 // c/sw.js — guarda a página do cartão para abrir sem internet depois da primeira vez.
-const V = 'bafafa-cartao-1';
+const V = 'bafafa-cartao-2';
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
