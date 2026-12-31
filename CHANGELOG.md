@@ -1,5 +1,21 @@
 # Changelog
 
+## Próxima versão
+- **Sintonia** (novo): o líder vê um alvo numa escala, como *frio* e *quente*, dá uma dica, e o time põe o ponteiro. Vale 4, 3 ou 2 pontos, conforme a distância.
+- **Dica única** (novo, só com sala): o time escreve dicas no celular, as repetidas são anuladas, e o líder adivinha com o que sobrou. Cada time rival escreve uma palavra para tentar bloquear uma dica.
+- **Ilha mais limpa:** casas, personagens e objetos ficaram menores em relação à ilha e aos caminhos, há menos árvores, flores e nuvens, as bandeirinhas saíram e as cores estão mais suaves. A câmera fica mais perto durante a partida. O percurso e as casas são os mesmos, e as partidas salvas continuam valendo.
+- **Vice-versa** saiu do jogo. Partidas salvas continuam abrindo.
+- **Jogadores e líder da rodada:** o *Novo jogo* e os minigames avulsos têm um campo com os nomes de cada time, lembrados no aparelho. A cada rodada o jogo escolhe um líder por time, em rodízio: ele rola o dado, escolhe o caminho e conduz o minigame. Os nomes são opcionais.
+- **Agente secreto refeito:** agora são dois lados no mesmo quadro de 25 palavras (9, 8, 7 civis e 1 assassino), em turnos alternados. O time tem uma tentativa a mais que o número da pista, pode parar depois da primeira, e valem as pistas *0* e *ilimitado*. Palavra do rival conta para ele, o assassino encerra a partida e pista inválida passa a vez e deixa o rival cobrir uma palavra.
+- Os líderes dos dois lados dividem o mesmo mapa: cada um no próprio celular. O jogo só existe com sala: num aparelho só, ficava pouco prático. Com 3 ou 4 times eles formam alianças, que mudam a cada partida.
+- No tabuleiro, cada time vencedor do Agente secreto ganha 11 moedas e 3 acertos para o Gogó de Ouro. Praga e tempo extra ficam guardados para o minigame seguinte. A ampulheta é opcional.
+- O Agente secreto passou de 146 para 769 palavras.
+- **Um aparelho ou vários:** *Novo jogo* agora pergunta como vão jogar: *Um aparelho só* ou *Criar sala*. O host é o aparelho que roda o jogo e fica na mesa; até 16 celulares entram pelo mesmo QR ou digitando um código de 5 letras, e cada pessoa escolhe time e nome no próprio celular. O segredo vai só para o líder da rodada, e o destino troca sozinho com o rodízio. Partidas salvas guardam o modo.
+- O ajuste *Celular do líder* saiu dos minigames, e o *Ao vivo* do menu virou *Entrar*, com símbolo de QR, ao lado de *Novo jogo*. O cartão por QR (página `c/`) saiu dos menus.
+- No lugar de *Voltas*, os minigames avulsos têm *Acertos para vencer* (no Agente secreto, *Vitórias para vencer*), com rodada extra em caso de empate.
+- **Projeto reorganizado:** uma pasta por minigame em `bafafa/minigames/`, cada uma com o jogo, a lista de palavras e o estilo. O resto do código foi separado em `js/nucleo`, `js/tabuleiro` e `js/aovivo`.
+- As listas têm uma palavra por linha e podem ser reordenadas: as partidas salvas agora guardam a palavra, não a posição. Partidas antigas são convertidas ao abrir.
+
 ## 3.2.0
 - **Modo ao vivo** do *Celular do líder*: dois celulares na mesma rede Wi-Fi se ligam direto (WebRTC, sem servidor) e o segredo chega ao celular do líder sem QR a cada palavra. Pareamento por dois QR Codes lidos pela câmera, no menu **Ao vivo** (*Criar sala* no celular do jogo, *Entrar numa sala* no do líder).
 - O ao vivo funciona em todos os minigames: Sem um pio e Rabisco (na cartinha, o líder toca em cada palavra acertada), Agente secreto (o líder vê o mapa e as palavras já abertas), Língua presa (carta no celular do líder, buzina no do rival), Vice-versa (negações em sincronia) e Na testa (o sensor de inclinação é o do celular do líder).

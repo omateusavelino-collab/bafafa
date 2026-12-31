@@ -28,9 +28,13 @@
   ul.cinco { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   ul.cinco li { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 16px; background: var(--c); color: var(--t); font: 400 clamp(20px, 6vw, 28px)/1.1 var(--tit); overflow-wrap: anywhere; }
   ul.cinco li b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, 0.2); display: grid; place-items: center; font: 400 16px/1 var(--tit); }
-  .grade { flex: 1; display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); }
-  .grade div { display: grid; place-items: center; text-align: center; padding: 4px; border-radius: 12px; font: 400 clamp(14px, 4.4vw, 20px)/1.05 var(--tit); overflow-wrap: anywhere; background: #e6edf3; color: var(--ink); }
-  .grade .alvo { background: #12a874; color: #fff; }
+  .grade { flex: 1; display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .grade div { display: grid; place-items: center; text-align: center; padding: 4px; border-radius: 12px; font: 400 clamp(12px, 3.6vw, 17px)/1.05 var(--tit); align-content: center; background: #e6edf3; color: var(--ink); }
+  .grade .lado { color: #fff; }
+  .grade i { font-style: normal; font-size: 11px; }
+  .grade .l2 { font-size: clamp(11px, 3.1vw, 15px); }
+  .grade .l3 { font-size: clamp(9px, 2.6vw, 13px); }
+  .grade .l4 { font-size: clamp(7px, 2.1vw, 11px); }
   .grade .bomba { background: #1b1420; color: #fff; }
   .leg { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; }
   .leg i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
@@ -47,7 +51,8 @@
 <script>
 // Formato do que vem depois do #:  1~tipo~dados...   (as palavras vêm com encodeURIComponent)
 //   m ou d : 1~m~Ppraia~Ofutebol     cada palavra começa pela letra da categoria (mímica ou desenho)
-//   a      : 1~a~AAAAABNN~w1~w2...   chave: A = do time, B = bomba, N = nada (uma letra por palavra)
+//   e      : 1~e~ABNX...~02-1~w1~w2...   Agente secreto. chave: A e B = lados, N = civil, X = assassino (uma letra por palavra);
+//            02-1 = os times de cada lado, como posições em TIMES (mesma ordem de BICHOS, em bafafa/js/nucleo/ui.js)
 const CATS = {
   P: ['Pessoa, lugar ou animal', '#2f6fe4', '#fff'],
   O: ['Objeto', '#f29a12', '#17324a'],
@@ -56,6 +61,8 @@ const CATS = {
   L: ['Lazer', '#8b55db', '#fff'],
   E: ['Expressões e ditados', '#c2368f', '#fff'],
 };
+const TIMES = [['Capivaras', '#ff6a2b'], ['Tucanos', '#1f7bff'], ['Onças', '#8a4be8'], ['Sapos', '#ff3f8e']];
+const FORMA = ['◆', '●'];
 const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const app = document.getElementById('app');
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -69,9 +76,9 @@ function le() {
     const cartas = p.slice(2).map((x) => ({ cat: CATS[x[0]] ? x[0] : 'P', p: dec(x.slice(1)) })).filter((c) => c.p);
     return cartas.length ? { tipo, cartas } : null;
   }
-  if (tipo == 'a') {
-    const chave = p[2], palavras = p.slice(3).map(dec);
-    return chave && palavras.length == chave.length ? { tipo, chave, palavras } : null;
+  if (tipo == 'e') {
+    const chave = p[2], lados = (p[3] || '').split('-').map((x) => [...x].map((i) => TIMES[i]).filter(Boolean)), palavras = p.slice(4).map(dec);
+    return chave && lados.length == 2 && lados.every((l) => l.length) && palavras.length == chave.length ? { tipo, chave, lados, palavras } : null;
   }
   return null;
 }
@@ -90,13 +97,16 @@ function segura(el) {
 
 function cartao(d) {
   let titulo, sub, faixa, miolo, regras = '';
-  if (d.tipo == 'a') {
-    const alvos = [...d.chave].filter((c) => c == 'A').length;
+  if (d.tipo == 'e') {
+    const nomes = d.lados.map((l) => l.map((t) => t[0]).join(' e ')), cor = (v) => d.lados[v][0][1];
     titulo = 'Agente secreto';
-    sub = `Você é o líder. ${alvos} palavras são do time.`;
+    sub = `${nomes[0]} contra ${nomes[1]}. O mapa vale a partida inteira.`;
     faixa = 'Mapa do quadro';
-    miolo = `<div class="grade">${d.palavras.map((w, i) => `<div class="${d.chave[i] == 'A' ? 'alvo' : d.chave[i] == 'B' ? 'bomba' : ''}">${esc(w)}</div>`).join('')}</div>`;
-    regras = '<div class="leg"><span><i style="background:#12a874"></i>do time</span><span><i style="background:#1b1420"></i>bomba</span><span><i style="background:#e6edf3"></i>nada</span></div><div class="vale"><span>Diga uma palavra e quantas ela liga, por exemplo “mar, 2”. O time toca nas palavras no outro celular.</span></div>';
+    miolo = `<div class="grade">${d.palavras.map((w, i) => {
+      const v = 'AB'.indexOf(d.chave[i]);
+      return `<div class="${d.chave[i] == 'X' ? 'bomba' : v >= 0 ? 'lado' : ''}" ${v >= 0 ? `style="background:${cor(v)}"` : ''}>${v >= 0 ? `<i>${FORMA[v]}</i>` : d.chave[i] == 'X' ? '<i>✖</i>' : ''}<span class="${w.length > 10 ? 'l4' : w.length > 8 ? 'l3' : w.length > 6 ? 'l2' : ''}">${esc(w)}</span></div>`;
+    }).join('')}</div>`;
+    regras = `<div class="leg">${nomes.map((n, v) => `<span><i style="background:${cor(v)}"></i>${FORMA[v]} ${n}</span>`).join('')}<span><i style="background:#1b1420"></i>✖ assassino</span><span><i style="background:#e6edf3"></i>civil</span></div><div class="vale"><span>Na sua vez, diga uma palavra e um número, por exemplo “mar, 2”. O time toca nas palavras no celular do jogo.</span></div>`;
   } else {
     const n = d.cartas.length, mimica = d.tipo == 'm';
     titulo = mimica ? 'Sem um pio' : 'Rabisco';
@@ -108,7 +118,7 @@ function cartao(d) {
       : '<div class="vale"><span>Não pode: falar, fazer gestos ou escrever letras e números.</span><span>Pode: desenhar partes, sílabas e coisas com som parecido.</span></div>';
   }
   app.innerHTML = `<div><h1>${titulo}</h1><p class="sub">${sub}</p></div>
-  <div class="aviso">Só você olha. Segure a carta para ver e solte para esconder. Quem marca os acertos é o celular do jogo.</div>
+  <div class="aviso">${d.tipo == 'e' ? 'Só os líderes olham.' : 'Só você olha.'} Segure a carta para ver e solte para esconder. Quem marca os acertos é o celular do jogo.</div>
   <div class="segredo" role="button" tabindex="0" aria-label="Segure para ver. Solte para esconder."><div class="faixa">${faixa}</div><div class="palco"><div class="dentro" aria-live="polite">${miolo}</div><div class="capa">${OLHO}<span>Segure para ver</span><small>Solte para esconder</small></div></div></div>
   ${regras}
   <button type="button" id="limpa">Apagar este cartão</button>

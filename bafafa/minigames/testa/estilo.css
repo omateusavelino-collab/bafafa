@@ -1,0 +1,46 @@
+/* minigames/testa/estilo.css — Na testa */
+.testa {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  container-type: size;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 28px;
+  overflow: hidden;
+}
+.testa .gira {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(-50%, -50%) rotate(var(--g));
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.testa .deitado {
+  width: 100cqh;
+  height: 100cqw;
+}
+.testa .pal {
+  font: 400 min(calc(155cqw / var(--n)), calc(76cqh / var(--l)), 30cqmax) / 1 var(--tit);
+  text-align: center;
+  padding: 0 4cqw;
+}
+.clarao {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 16vmin/1 var(--tit);
+  pointer-events: none;
+  animation: some 0.9s ease-in both;
+}
+.clarao.bom {
+  background: #12a874;
+}
+.clarao.passou {
+  background: #ff8a2b;
+}

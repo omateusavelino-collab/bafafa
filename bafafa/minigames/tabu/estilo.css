@@ -1,0 +1,12 @@
+/* minigames/tabu/estilo.css — Língua presa */
+.proib {
+  display: grid;
+  gap: 7px;
+}
+.proib span {
+  font: 400 clamp(20px, 6vw, 27px)/1.1 var(--tit);
+  background: #ffe3e8;
+  color: #b3163a;
+  border-radius: 13px;
+  padding: 7px;
+}

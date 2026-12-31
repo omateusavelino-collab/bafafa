@@ -9,6 +9,14 @@
 <meta name="theme-color" content="#1593d2">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/aovivo.css">
+<link rel="stylesheet" href="minigames/comum/carta.css">
+<link rel="stylesheet" href="minigames/agente/estilo.css">
+<link rel="stylesheet" href="minigames/desenho/estilo.css">
+<link rel="stylesheet" href="minigames/dica/estilo.css">
+<link rel="stylesheet" href="minigames/sintonia/estilo.css">
+<link rel="stylesheet" href="minigames/tabu/estilo.css">
+<link rel="stylesheet" href="minigames/testa/estilo.css">
 </head>
 <body>
 <canvas id="cena" aria-label="Tabuleiro 3D da ilha"></canvas>
@@ -22,35 +30,48 @@
 <div id="cortina" aria-hidden="true"></div>
 <section id="modal" hidden></section>
 <section id="vivo" hidden></section>
-<script src="js/three.min.js"></script>
-<script src="js/palavras.js"></script>
-<script src="js/baralho.js"></script>
-<script src="js/som.js"></script>
-<script src="js/mapa.js"></script>
-<script src="js/mundo.js"></script>
-<script src="js/config.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/sensor.js"></script>
-<script src="js/salvos.js"></script>
-<script src="js/itens.js"></script>
-<script src="js/casas.js"></script>
-<script src="js/minigames/ajustes.js"></script>
-<script src="js/qr.js"></script>
-<script src="js/leitor.js"></script>
-<script src="js/sala.js"></script>
-<script src="js/cruzado.js"></script>
-<script src="js/minigames/base.js"></script>
-<script src="js/minigames/carta.js"></script>
-<script src="js/minigames/desenho.js"></script>
-<script src="js/minigames/tabu.js"></script>
-<script src="js/minigames/mimica.js"></script>
-<script src="js/minigames/testa.js"></script>
-<script src="js/minigames/reversa.js"></script>
-<script src="js/minigames/agente.js"></script>
-<script src="js/vivo.js"></script>
-<script src="js/roleta.js"></script>
-<script src="js/partida.js"></script>
-<script src="js/menu.js"></script>
-<script src="js/principal.js"></script>
+<!-- base -->
+<script src="js/lib/three.min.js"></script>
+<script src="js/nucleo/som.js"></script>
+<script src="js/tabuleiro/mapa.js"></script>
+<script src="js/tabuleiro/mundo.js"></script>
+<script src="js/nucleo/config.js"></script>
+<script src="js/nucleo/ui.js"></script>
+<script src="js/nucleo/sensor.js"></script>
+<script src="js/nucleo/salvos.js"></script>
+<script src="js/tabuleiro/itens.js"></script>
+<script src="js/tabuleiro/casas.js"></script>
+<!-- celular do líder -->
+<script src="js/aovivo/qr.js"></script>
+<script src="js/aovivo/leitor.js"></script>
+<script src="js/aovivo/sala.js"></script>
+<script src="js/aovivo/cruzado.js"></script>
+<!-- minigames: primeiro o que é comum, depois uma pasta por minigame -->
+<script src="minigames/comum/ajustes.js"></script>
+<script src="minigames/comum/base.js"></script>
+<script src="minigames/comum/listas.js"></script>
+<script src="minigames/comum/baralho.js"></script>
+<script src="minigames/comum/carta.js"></script>
+<script src="minigames/desenho/palavras.js"></script>
+<script src="minigames/desenho/lousa.js"></script>
+<script src="minigames/desenho/jogo.js"></script>
+<script src="minigames/tabu/palavras.js"></script>
+<script src="minigames/tabu/jogo.js"></script>
+<script src="minigames/mimica/palavras.js"></script>
+<script src="minigames/mimica/jogo.js"></script>
+<script src="minigames/testa/palavras.js"></script>
+<script src="minigames/testa/jogo.js"></script>
+<script src="minigames/sintonia/palavras.js"></script>
+<script src="minigames/sintonia/jogo.js"></script>
+<script src="minigames/dica/palavras.js"></script>
+<script src="minigames/dica/jogo.js"></script>
+<script src="minigames/agente/palavras.js"></script>
+<script src="minigames/agente/jogo.js"></script>
+<!-- partida e menu -->
+<script src="js/aovivo/vivo.js"></script>
+<script src="js/tabuleiro/roleta.js"></script>
+<script src="js/tabuleiro/partida.js"></script>
+<script src="js/nucleo/menu.js"></script>
+<script src="js/nucleo/principal.js"></script>
 </body>
 </html>
